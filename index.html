@@ -11,6 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="PartyMi" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
   :root {
     --navy: #251d7f; --navy-800: #1b1660; --red: #e8091b; --gold: #d4a017;
@@ -379,7 +380,7 @@
     <div class="group" id="checkList"></div>
   </section>
 </main>
-<footer>DPM PartyMi · v2.3 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
+<footer>DPM PartyMi · v2.3.1 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
 
 <!-- Extra guest modal -->
 <div class="backdrop" id="extraModal"><div class="modal">
@@ -1085,6 +1086,7 @@ function renderHotelCurrent() {
 })();
 function readHotelFile(file) {
   $("hFile").textContent = file.name;
+  if (typeof XLSX === "undefined") { $("hPreview").innerHTML = `<div class="err">The Excel reader didn't load (no internet, or cdnjs.cloudflare.com is blocked). Reload the page and try again.</div>`; return; }
   const rd = new FileReader();
   rd.onload = ev => { try { const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" }); parseHotel(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" })); } catch (err) { $("hPreview").innerHTML = `<div class="err">Couldn't read that file: ${esc(err.message)}</div>`; } };
   rd.readAsArrayBuffer(file);
