@@ -123,6 +123,23 @@
   .lock-row .sub { font-size: .7rem; color: var(--muted); } .lock-row input { padding: 4px 6px; text-align: center; }
   #toTop { position: fixed; right: 16px; bottom: 18px; z-index: 300; width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--navy); color: #fff; font-size: 1.2rem; box-shadow: var(--shadow-md); display: none; align-items: center; justify-content: center; }
   #toTop.show { display: flex; }
+  /* ---- hotel ---- */
+  .hotel-chip { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; background: #fdf4ff; color: #86198f; border: 1px solid #f0abfc; cursor: pointer; font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+  .hotel-chip:hover { background: #fae8ff; }
+  .conf-card { max-width: 520px; text-align: center; }
+  .conf-card .mb { padding: 28px 24px; }
+  .conf-card .cn { font-size: 1.1rem; font-weight: 800; color: var(--muted); }
+  .conf-card .cnum { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: clamp(2.2rem, 9vw, 3.6rem); font-weight: 800; letter-spacing: .08em; color: var(--navy); margin: 12px 0 6px; word-break: break-all; line-height: 1.1; user-select: all; }
+  .conf-card .hn { font-size: 1.15rem; font-weight: 800; margin-top: 18px; }
+  .conf-card .ha { font-size: .95rem; color: var(--ink-2); margin-top: 4px; line-height: 1.5; }
+  .conf-card .ha a { color: var(--navy); }
+  .conf-card .hnote { font-size: .82rem; color: var(--muted); margin-top: 10px; }
+  .conf-card .acts { display: flex; gap: 8px; justify-content: center; margin-top: 20px; flex-wrap: wrap; }
+  .conf-card .acts .btn { padding: 10px 16px; font-size: .9rem; }
+  .h-row { display: grid; grid-template-columns: 1fr 130px 1fr; gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--line); font-size: .8rem; }
+  .h-row .mono { font-family: ui-monospace, Menlo, monospace; font-weight: 700; }
+  .h-row select { font-size: .76rem; padding: 3px 6px; width: 100%; }
+  .h-row.ok .st { color: var(--ok); } .h-row.bad .st { color: var(--bad); }
   /* ---- sync ---- */
   .sync-sect { margin-top: 12px; } .sync-sect h4 { font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
   .sync-sect h4 .n { background: var(--tint-2); color: var(--navy); border-radius: 999px; padding: 1px 8px; font-size: .66rem; }
@@ -189,6 +206,7 @@
   .ck { display: flex; align-items: center; justify-content: center; }
   .ck button { width: 40px; height: 36px; border-radius: 8px; border: 1.5px solid var(--line-2); background: #fff; font-size: 1rem; color: var(--faint); }
   .ck button.on { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .ck button.no { background: var(--red); border-color: var(--red); color: #fff; }
   @media (max-width: 640px) { .ck-head, .ck-row { grid-template-columns: minmax(120px, 1fr) repeat(var(--cols, 4), minmax(44px, 60px)); padding: 6px 8px; gap: 4px; } .ck-head { top: 98px; font-size: .56rem; } .ck button { width: 38px; height: 34px; } }
 
   /* ---- modal ---- */
@@ -234,9 +252,24 @@
   }
 
   /* ---- mobile ---- */
+  /* tablets (portrait iPad ≈ 768–834px, landscape ≈ 1024–1180px) */
+  @media (max-width: 1180px) {
+    .row { grid-template-columns: minmax(170px, 1.2fr) auto auto 1fr auto; grid-template-areas: "nm rsvp p1 p1n tbl" "nm note note note tbl"; gap: 6px 10px; }
+    .row > div:first-child { grid-area: nm; } .row .rsvp { grid-area: rsvp; } .row .p1 { grid-area: p1; } .row .p1n { grid-area: p1n; } .row .note { grid-area: note; } .row > div:last-child { grid-area: tbl; }
+    .seatwrap { grid-template-columns: 230px minmax(0, 1fr); }
+    .b-head, .b-row { grid-template-columns: minmax(130px, 1.2fr) minmax(90px, 1fr) 100px 76px 84px 90px 50px minmax(90px, 1fr) 28px; }
+  }
+  @media (pointer: coarse) {
+    .seg button { padding: 8px 13px; } .tog input { width: 20px; height: 20px; } .btn { padding: 8px 14px; } .btn.xs { padding: 5px 10px; }
+    .ck button { width: 46px; height: 42px; font-size: 1.15rem; } .lock-sel { padding: 6px 4px; } .x { padding: 6px 10px; }
+    .chip { cursor: default; }
+  }
   @media (max-width: 900px) {
     .seatwrap { grid-template-columns: 1fr; }
     .pool { position: static; max-height: 240px; }
+  }
+  @media (max-width: 700px) {
+    .row { grid-template-areas: none; } .row > div:first-child, .row .rsvp, .row .p1, .row .p1n, .row .note, .row > div:last-child { grid-area: auto; }
     .row { grid-template-columns: 1fr auto; }
     .row .rsvp { grid-column: 1; } .row .p1 { grid-column: 2; grid-row: 1; }
     .row .p1n, .row .note { grid-column: 1 / -1; }
@@ -289,6 +322,7 @@
       <span style="flex:1"></span>
       <button class="btn" onclick="bulkPlusOne(true)">+1 for everyone</button>
       <button class="btn" onclick="bulkPlusOne(false)">Clear all +1s</button>
+      <button class="btn" onclick="openHotelImport()">🏨 Hotel list</button>
       <button class="btn primary" onclick="openExtra(null)">+ Add guest</button>
     </div>
     <div id="guestList"></div>
@@ -345,7 +379,7 @@
     <div class="group" id="checkList"></div>
   </section>
 </main>
-<footer>DPM PartyMi · v2.2 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
+<footer>DPM PartyMi · v2.3 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
 
 <!-- Extra guest modal -->
 <div class="backdrop" id="extraModal"><div class="modal">
@@ -412,6 +446,29 @@
     </div>
   </div>
   <div class="mf"><button class="btn danger" onclick="deleteFixture()" style="margin-right:auto;">Delete</button><button class="btn" onclick="closeModal('fixModal')">Cancel</button><button class="btn primary" onclick="saveFixture()">Save</button></div>
+</div></div>
+
+<!-- Hotel import modal -->
+<div class="backdrop" id="hotelModal"><div class="modal" style="max-width:720px;">
+  <div class="mh"><h3>Hotel confirmations</h3><button class="x" onclick="closeModal('hotelModal')">×</button></div>
+  <div class="mb">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="fg"><label>Hotel name</label><input id="hName" placeholder="Hilton Garden Inn"></div>
+      <div class="fg"><label>Hotel phone</label><input id="hPhone" placeholder="214-555-0100"></div>
+    </div>
+    <div class="fg"><label>Address</label><input id="hAddr" placeholder="123 Main St, Dallas, TX 75201"></div>
+    <div class="fg"><label>Note shown with the confirmation (check-in time, parking…)</label><input id="hNote" placeholder="Check-in from 3 PM · free parking"></div>
+    <div class="sect">Upload the hotel's list</div>
+    <p style="font-size:.76rem;color:var(--muted);margin-bottom:8px;">Excel or CSV with a <b>Names</b> column and a <b>Confirmation number</b> column (any header containing "name" / "conf" works). Names are matched to the guest list; anything that doesn't match can be assigned by hand below. Re-uploading replaces the numbers.</p>
+    <div class="drop" id="hDrop" style="border:2px dashed var(--line-2);border-radius:10px;padding:20px;text-align:center;color:var(--muted);background:var(--surface-2);cursor:pointer;"><div style="font-size:1.4rem;">🏨</div><div style="font-weight:700;">Drop .xlsx / .csv here, or click to choose</div><div style="font-size:.72rem;" id="hFile">No file selected</div><input type="file" id="hInput" accept=".xlsx,.xls,.csv" style="display:none;"></div>
+    <div id="hPreview" style="margin-top:10px;"></div>
+  </div>
+  <div class="mf"><span id="hMeta" style="margin-right:auto;font-size:.72rem;color:var(--muted);align-self:center;"></span><button class="btn" onclick="closeModal('hotelModal')">Cancel</button><button class="btn primary" onclick="saveHotel()">Save</button></div>
+</div></div>
+
+<!-- Confirmation display -->
+<div class="backdrop" id="confModal" onclick="if(event.target===this)closeModal('confModal')"><div class="modal conf-card">
+  <div class="mb" id="confBody"></div>
 </div></div>
 
 <!-- Sync modal -->
@@ -488,7 +545,7 @@ const GROUPS = {
 let findmi = null;
 let roster = {};        // key -> guest (from FindMi + extras), rebuilt on every change
 const DEFAULT_COLS = ["Arrived", "Ticket", "Badge", "Goodie bag"];
-let state = { tables: [], seats: {}, guests: {}, extras: {}, checkin: {}, layout: { on: false, pos: {}, fixtures: [] }, budget: { target: 0, items: [] }, log: [], settings: { name: "", when: "", code: DEFAULT_CODE, onlyYes: false, incl: { exec: true, dm: true, gm: true, support: true, tech: true } } };
+let state = { tables: [], seats: {}, guests: {}, extras: {}, checkin: {}, hotel: { name: "", address: "", phone: "", note: "", conf: {} }, layout: { on: false, pos: {}, fixtures: [] }, budget: { target: 0, items: [] }, log: [], settings: { name: "", when: "", code: DEFAULT_CODE, onlyYes: false, incl: { exec: true, dm: true, gm: true, support: true, tech: true } } };
 let filter = "all";
 let picked = null;      // occupant key selected by tap
 let drag = null;
@@ -609,7 +666,7 @@ window.undo = () => { if (!undoStack.length) return; const prev = JSON.parse(und
 window.openLog = () => { const log = (state.log || []).slice().reverse().slice(0, 150); $("logBody").innerHTML = log.length ? log.map(l => `<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);"><span style="color:var(--muted);white-space:nowrap;min-width:120px;">${new Date(l.t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span><span style="min-width:80px;font-weight:700;">${esc(l.who)}</span><span>${esc(l.a)}</span></div>`).join("") : `<div class="empty" style="color:var(--muted);">No changes logged yet.</div>`; $("logModal").classList.add("active"); };
 function startFirestore() {
   FS.onSnapshot(FS.doc(FS.db, "party", "main"), snap => {
-    if (snap.exists()) { const d = snap.data(); state = Object.assign({ tables: [], seats: {}, guests: {}, extras: {}, checkin: {} }, d); state.checkin = state.checkin || {}; state.layout = Object.assign({ on: false, pos: {}, fixtures: [] }, d.layout || {}); state.budget = Object.assign({ target: 0, items: [] }, d.budget || {}); state.log = d.log || []; state.settings = Object.assign({ name: "", when: "", code: DEFAULT_CODE, onlyYes: false, incl: {} }, d.settings || {}); }
+    if (snap.exists()) { const d = snap.data(); state = Object.assign({ tables: [], seats: {}, guests: {}, extras: {}, checkin: {} }, d); state.checkin = state.checkin || {}; state.hotel = Object.assign({ name: "", address: "", phone: "", note: "", conf: {} }, d.hotel || {}); state.layout = Object.assign({ on: false, pos: {}, fixtures: [] }, d.layout || {}); state.budget = Object.assign({ target: 0, items: [] }, d.budget || {}); state.log = d.log || []; state.settings = Object.assign({ name: "", when: "", code: DEFAULT_CODE, onlyYes: false, incl: {} }, d.settings || {}); }
     lastSnap = JSON.stringify(state); cacheLocal();
     $("conn").classList.add("ok"); $("conn").lastChild.textContent = (snap.metadata && snap.metadata.fromCache) ? "Firestore (cached)" : "FindMi + Firestore";
     if (!drag) { buildRoster(); render(); if (kioskOn) renderKiosk(); }
@@ -692,7 +749,7 @@ function renderGuests() {
   const q = ($("q").value || "").trim().toLowerCase();
   const list = Object.values(roster).filter(g => {
     if (filter === "hidden") { if (!hidden(g.key)) return false; } else if (filter === "invite") { if (hidden(g.key) || !gInfo(g.key).needsInvite) return false; } else { if (hidden(g.key)) return false; if (filter !== "all" && rsvp(g.key) !== filter) return false; }
-    if (q && !(g.name + " " + g.sub + " " + plusName(g.key)).toLowerCase().includes(q)) return false; return true;
+    if (q && !(g.name + " " + g.sub + " " + plusName(g.key) + " " + hotelConf(g.key)).toLowerCase().includes(q)) return false; return true;
   });
   let h = "";
   Object.keys(GROUPS).forEach(gk => {
@@ -703,7 +760,7 @@ function renderGuests() {
     rows.forEach(g => {
       const r = rsvp(g.key), p = hasPlus(g.key), tb = tableOfOcc("g:" + g.key);
       h += `<div class="row ${r === "no" ? "off" : ""}">
-        <div><div class="nm">${esc(g.name)}${gInfo(g.key).needsInvite ? ` <span class="pill invite" title="New since last sync — click when you've sent the invite" onclick="markInvited('${g.key}')">NEW · needs invite ✓</span>` : ""}${g.extra ? ` <button class="btn xs" onclick="openExtra('${g.key}')">✎</button>` : ""}</div><div class="sub">${esc(g.sub)}</div></div>
+        <div><div class="nm">${esc(g.name)}${hotelConf(g.key) ? ` <span class="hotel-chip" title="Hotel confirmation — tap to enlarge" onclick="showConf('${g.key}')">🏨 ${esc(hotelConf(g.key))}</span>` : ""}${gInfo(g.key).needsInvite ? ` <span class="pill invite" title="New since last sync — click when you've sent the invite" onclick="markInvited('${g.key}')">NEW · needs invite ✓</span>` : ""}${g.extra ? ` <button class="btn xs" onclick="openExtra('${g.key}')">✎</button>` : ""}</div><div class="sub">${esc(g.sub)}</div></div>
         <div class="seg rsvp"><button class="${r === "invited" ? "on" : ""}" onclick="setRsvp('${g.key}','invited')">?</button><button class="${r === "yes" ? "on yes" : ""}" onclick="setRsvp('${g.key}','yes')">Yes</button><button class="${r === "no" ? "on no" : ""}" onclick="setRsvp('${g.key}','no')">No</button></div>
         <label class="tog p1"><input type="checkbox" ${p ? "checked" : ""} onchange="setPlus('${g.key}', this.checked)"> +1</label>
         <input class="p1n" placeholder="+1 name" value="${esc(gInfo(g.key).plusOneName || "")}" ${p ? "" : "disabled"} onchange="setField('${g.key}','plusOneName',this.value)">
@@ -1008,6 +1065,64 @@ function renderLocks() {
   $("lockRows").innerHTML = list.map(g => { const cur = lockOf(g.key); const t = cur && state.tables.find(x => x.id === cur); return `<div class="lock-row"><div><b>${cur ? "🔒 " : ""}${esc(g.name)}</b>${hasPlus(g.key) ? " <span class=\"sub\">+1</span>" : ""}<div class="sub">${esc(g.sub)}</div></div><input placeholder="#" value="${t ? esc(String(t.name).replace(/\D/g, "") || t.name) : ""}" onchange="setLockByNumber('${g.key}', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}"><select class="lock-sel ${cur ? "on" : ""}" onchange="setLock('${g.key}', this.value)">${lockOptions(g.key)}</select></div>`; }).join("") || `<div style="padding:12px;color:var(--muted);text-align:center;">No one matches.</div>`;
 }
 
+/* ---- hotel confirmations ---- */
+function hotelConf(key) { return ((state.hotel || {}).conf || {})[key] || ""; }
+let hRows = null;
+window.openHotelImport = () => {
+  const h = state.hotel || {}; $("hName").value = h.name || ""; $("hPhone").value = h.phone || ""; $("hAddr").value = h.address || ""; $("hNote").value = h.note || "";
+  hRows = null; $("hFile").textContent = "No file selected"; $("hPreview").innerHTML = ""; renderHotelCurrent(); $("hotelModal").classList.add("active");
+};
+function renderHotelCurrent() {
+  const conf = (state.hotel || {}).conf || {}; const n = Object.keys(conf).filter(k => roster[k]).length;
+  $("hMeta").textContent = n ? n + " guest" + (n === 1 ? "" : "s") + " currently have a confirmation number" : "No confirmation numbers loaded yet";
+}
+(function wireHotelDrop() {
+  const z = $("hDrop"), i = $("hInput");
+  z.addEventListener("click", () => i.click());
+  z.addEventListener("dragover", e => { e.preventDefault(); z.style.borderColor = "#251d7f"; }); z.addEventListener("dragleave", () => z.style.borderColor = "");
+  z.addEventListener("drop", e => { e.preventDefault(); z.style.borderColor = ""; if (e.dataTransfer.files[0]) readHotelFile(e.dataTransfer.files[0]); });
+  i.addEventListener("change", () => { if (i.files[0]) readHotelFile(i.files[0]); i.value = ""; });
+})();
+function readHotelFile(file) {
+  $("hFile").textContent = file.name;
+  const rd = new FileReader();
+  rd.onload = ev => { try { const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" }); parseHotel(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" })); } catch (err) { $("hPreview").innerHTML = `<div class="err">Couldn't read that file: ${esc(err.message)}</div>`; } };
+  rd.readAsArrayBuffer(file);
+}
+window.parseHotel = rows => {
+  const pick = (row, re) => { for (const k of Object.keys(row)) if (re.test(k)) return String(row[k] ?? "").trim(); return ""; };
+  const guests = Object.values(roster).filter(g => !hidden(g.key));
+  hRows = rows.map(r => ({ name: pick(r, /name/i), conf: pick(r, /conf|number|#|res/i) })).filter(x => x.name && x.conf).map(x => {
+    const hits = guests.filter(g => samePerson(g.name, x.name));
+    return { name: x.name, conf: x.conf.toUpperCase(), key: hits.length === 1 ? hits[0].key : "", ambiguous: hits.length > 1 ? hits : null };
+  });
+  renderHotelPreview();
+};
+function renderHotelPreview() {
+  if (!hRows) return;
+  const guests = Object.values(roster).sort((a, b) => a.name.localeCompare(b.name));
+  const opts = sel => `<option value="">— not a guest / skip —</option>` + guests.map(g => `<option value="${g.key}" ${g.key === sel ? "selected" : ""}>${esc(g.name)} (${esc(g.sub.split(" · ")[0])})</option>`).join("");
+  const ok = hRows.filter(x => x.key).length;
+  $("hPreview").innerHTML = `<div style="font-size:.8rem;font-weight:700;margin-bottom:6px;"><span class="c-ok" style="color:var(--ok)">${ok} matched</span> · <span style="color:${hRows.length - ok ? "var(--bad)" : "var(--muted)"}">${hRows.length - ok} unmatched</span> — pick a guest for any that didn't match, then Save.</div>` +
+    hRows.slice().sort((a, b) => (a.key ? 1 : 0) - (b.key ? 1 : 0)).map(x => { const i = hRows.indexOf(x); return `<div class="h-row ${x.key ? "ok" : "bad"}"><div><b>${esc(x.name)}</b>${x.ambiguous ? `<div class="sub" style="font-size:.68rem;color:var(--warn)">${x.ambiguous.length} guests match — choose one</div>` : ""}</div><div class="mono">${esc(x.conf)}</div><select onchange="hRows[${i}].key=this.value">${opts(x.key)}</select></div>`; }).join("");
+}
+window.saveHotel = () => {
+  const h = Object.assign({}, state.hotel || {}, { name: $("hName").value.trim(), phone: $("hPhone").value.trim(), address: $("hAddr").value.trim(), note: $("hNote").value.trim() });
+  let n = 0;
+  if (hRows) { const conf = {}; hRows.forEach(x => { if (x.key) { conf[x.key] = x.conf; n++; } }); h.conf = conf; h.uploadedAt = Date.now(); }
+  state.hotel = h; closeModal("hotelModal");
+  save(hRows ? "Hotel list uploaded: " + n + " confirmation" + (n === 1 ? "" : "s") : "Hotel details updated"); render();
+  if (hRows) toast(n + " hotel confirmation" + (n === 1 ? "" : "s") + " saved");
+};
+window.showConf = key => {
+  const g = roster[key]; if (!g) return; const h = state.hotel || {}; const c = hotelConf(key);
+  const addr = h.address ? `<div class="ha"><a href="https://maps.google.com/?q=${encodeURIComponent((h.name ? h.name + ", " : "") + h.address)}" target="_blank" rel="noopener">${esc(h.address)}</a></div>` : "";
+  $("confBody").innerHTML = `<div class="cn">🏨 Hotel confirmation for</div><div style="font-size:1.4rem;font-weight:800;">${esc(g.name)}</div><div class="cnum">${esc(c)}</div><div class="sub">tap the number to select it</div>
+    ${h.name ? `<div class="hn">${esc(h.name)}</div>` : ""}${addr}${h.phone ? `<div class="ha"><a href="tel:${esc(h.phone.replace(/\D/g, ""))}">${esc(h.phone)}</a></div>` : ""}${h.note ? `<div class="hnote">${esc(h.note)}</div>` : ""}
+    <div class="acts"><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(c)}').then(()=>toast('Copied'))">Copy number</button><button class="btn primary" onclick="closeModal('confModal')">Close</button></div>`;
+  $("confModal").classList.add("active");
+};
+
 /* ---- budget ---- */
 const BCATS = ["Venue", "Food & drink", "Entertainment", "Decor", "Gifts & prizes", "Printing", "Staff", "Other"];
 function heads() { return occupantsToSeat().length; }
@@ -1053,7 +1168,7 @@ window.kPick = l => { kLetter = l; kSel = null; renderKiosk(); };
 window.kBack = () => { clearTimeout(kTimer); if (kSel) kSel = null; else kLetter = null; renderKiosk(); };
 window.kSelect = key => {
   kSel = key; const cols = checkCols(); const first = cols[0];
-  ["g:" + key].concat(hasPlus(key) ? ["p:" + key] : []).forEach(occ => { const c = Object.assign({}, state.checkin[occ] || {}); if (!c[first]) { c[first] = true; c["_t_" + first] = Date.now(); c._kiosk = true; state.checkin[occ] = c; } });
+  ["g:" + key].concat(hasPlus(key) ? ["p:" + key] : []).forEach(occ => { const c = Object.assign({}, state.checkin[occ] || {}); if (c[first] !== true) { c[first] = true; c["_t_" + first] = Date.now(); c._kiosk = true; state.checkin[occ] = c; } });
   save("Kiosk check-in — " + roster[key].name, { silent: true, noUndo: true }); renderKiosk();
   clearTimeout(kTimer); kTimer = setTimeout(() => { kSel = null; kLetter = null; renderKiosk(); }, 25000);
 };
@@ -1067,12 +1182,13 @@ function renderKiosk() {
   } else if (!kSel) {
     const list = guests.filter(g => kLast(g.name).charAt(0).toUpperCase() === kLetter).sort((a, b) => kLast(a.name).localeCompare(kLast(b.name)) || a.name.localeCompare(b.name));
     const first = checkCols()[0];
-    h += `<div class="kt">Last names starting with ${kLetter} — tap your name</div><div class="names">${list.map(g => { const t = tableOfOcc("g:" + g.key); const done = (state.checkin["g:" + g.key] || {})[first]; return `<button onclick="kSelect('${g.key}')"><div class="n">${esc(kLast(g.name))}, ${esc(g.name.replace(new RegExp("\\s*" + kLast(g.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), ""))}</div><div class="s">${esc(g.sub)}${hasPlus(g.key) ? " · +1" : ""}</div>${done ? `<div class="done">✓ already checked in${t ? " · " + esc(t.name) : ""}</div>` : ""}</button>`; }).join("") || `<div class="ksub">Nobody with that letter — ask the check-in desk.</div>`}</div><button class="kback" onclick="kBack()">← Back</button>`;
+    h += `<div class="kt">Last names starting with ${kLetter} — tap your name</div><div class="names">${list.map(g => { const t = tableOfOcc("g:" + g.key); const done = (state.checkin["g:" + g.key] || {})[first] === true; return `<button onclick="kSelect('${g.key}')"><div class="n">${esc(kLast(g.name))}, ${esc(g.name.replace(new RegExp("\\s*" + kLast(g.name).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"), ""))}</div><div class="s">${esc(g.sub)}${hasPlus(g.key) ? " · +1" : ""}</div>${done ? `<div class="done">✓ already checked in${t ? " · " + esc(t.name) : ""}</div>` : ""}</button>`; }).join("") || `<div class="ksub">Nobody with that letter — ask the check-in desk.</div>`}</div><button class="kback" onclick="kBack()">← Back</button>`;
   } else {
     const g = roster[kSel]; const t = tableOfOcc("g:" + kSel); const cols = checkCols(); const ck = state.checkin["g:" + kSel] || {};
-    const need = cols.slice(1).filter(c => !ck[c]);
+    const need = cols.slice(1).filter(c => ck[c] !== true);
     h += `<div class="welcome"><div class="w1">Welcome${hasPlus(kSel) ? " to you and your guest" : ""},</div><div class="w2">${esc(g.name)}</div>
       ${t ? `<div class="tl">You're at</div><div class="tnum">${esc(t.name)}</div>` : `<div class="tl">Seating</div><div class="tnum" style="font-size:1.6rem;">Open seating — ask the host</div>`}
+      ${hotelConf(kSel) ? `<div class="pick" style="background:#fdf4ff;border-color:#f0abfc;"><b style="color:#86198f">🏨 Your hotel confirmation</b><div style="font-family:ui-monospace,Menlo,monospace;font-size:1.6rem;letter-spacing:.06em;">${esc(hotelConf(kSel))}</div>${(state.hotel || {}).name ? `<div style="font-size:.85rem;font-weight:600;color:var(--muted);margin-top:2px;">${esc(state.hotel.name)}${state.hotel.address ? " · " + esc(state.hotel.address) : ""}</div>` : ""}</div>` : ""}
       ${need.length ? `<div class="pick"><b>Before you sit down, please pick up</b>${need.map(c => `<div>☐ ${esc(c)}</div>`).join("")}<div style="font-size:.85rem;font-weight:600;color:var(--muted);margin-top:4px;">at the check-in desk</div></div>` : `<div class="allgood">✓ You're all set — enjoy the party!</div>`}
       <button class="kdone" onclick="kBack(); kBack();">Done</button></div>`;
   }
@@ -1085,18 +1201,25 @@ window.addEventListener("online", () => $("offline").classList.remove("show")); 
 let checkFilter = "all";
 function checkCols() { return (state.settings.checkCols && state.settings.checkCols.length) ? state.settings.checkCols : DEFAULT_COLS; }
 window.setCheckFilter = f => { checkFilter = f; document.querySelectorAll("#cfSeg button").forEach(b => b.classList.toggle("on", b.dataset.f === f)); renderCheckin(); };
-window.toggleCheck = (occ, col) => { const c = Object.assign({}, state.checkin[occ] || {}); c[col] = !c[col]; c[col] ? (c["_t_" + col] = Date.now()) : delete c["_t_" + col]; state.checkin[occ] = c; const o = occInfo(occ); save((c[col] ? "✓ " : "✗ ") + col + " — " + (o ? o.name : occ), { silent: true }); renderCheckin(); };
+// Each tap cycles: blank → ✓ (green) → ✗ (red) → blank
+window.toggleCheck = (occ, col) => {
+  const c = Object.assign({}, state.checkin[occ] || {}); const cur = c[col];
+  if (cur === true) { c[col] = "no"; c["_t_" + col] = Date.now(); } else if (cur === "no") { delete c[col]; delete c["_t_" + col]; } else { c[col] = true; c["_t_" + col] = Date.now(); }
+  state.checkin[occ] = c; const o = occInfo(occ);
+  save((c[col] === true ? "✓ " : c[col] === "no" ? "✗ " : "cleared ") + col + " — " + (o ? o.name : occ), { silent: true }); renderCheckin();
+};
+function ckState(v) { return v === true ? "on" : v === "no" ? "no" : ""; }
 function renderCheckin() {
   const cols = checkCols(); const q = ($("cq").value || "").trim().toLowerCase();
   const all = occupantsToSeat().map(occInfo).filter(Boolean);
-  const arrived = o => !!(state.checkin[o.occ] || {})[cols[0]];
+  const arrived = o => (state.checkin[o.occ] || {})[cols[0]] === true;
   let list = all.filter(o => checkFilter === "all" || (checkFilter === "done") === arrived(o));
   if (q) list = list.filter(o => (o.name + " " + o.sub).toLowerCase().includes(q));
   list.sort((a, b) => { const an = a.plus ? roster[a.key].name : a.name, bn = b.plus ? roster[b.key].name : b.name; return an.localeCompare(bn) || (a.plus ? 1 : -1); });   // +1 right under their guest
-  $("ckProg").innerHTML = cols.map(c => { const n = all.filter(o => (state.checkin[o.occ] || {})[c]).length; return `<div class="cp"><div class="l">${esc(c)}</div><div class="v">${n} <span style="font-weight:500;font-size:.75rem;color:var(--muted)">/ ${all.length}</span></div><div class="bar"><i style="width:${all.length ? n / all.length * 100 : 0}%"></i></div></div>`; }).join("");
+  $("ckProg").innerHTML = cols.map(c => { const n = all.filter(o => (state.checkin[o.occ] || {})[c] === true).length, nx = all.filter(o => (state.checkin[o.occ] || {})[c] === "no").length; return `<div class="cp"><div class="l">${esc(c)}</div><div class="v">${n} <span style="font-weight:500;font-size:.75rem;color:var(--muted)">/ ${all.length}${nx ? ` · <span style="color:var(--bad)">${nx} ✗</span>` : ""}</span></div><div class="bar"><i style="width:${all.length ? n / all.length * 100 : 0}%"></i></div></div>`; }).join("");
   let h = `<div class="ck-head" style="--cols:${cols.length}"><div>Guest</div>${cols.map(c => `<div>${esc(c)}</div>`).join("")}</div>`;
   list.forEach(o => { const ck = state.checkin[o.occ] || {}; const t = tableOfOcc(o.occ);
-    h += `<div class="ck-row ${arrived(o) ? "done" : ""} ${o.plus ? "plus" : ""}" style="--cols:${cols.length}"><div><div class="nm">${o.plus ? "↳ " : ""}${esc(o.name)}</div><div class="sub">${esc(o.sub)}${t ? " · " + esc(t.name) : ""}</div></div>${cols.map(c => `<div class="ck"><button class="${ck[c] ? "on" : ""}" onclick="toggleCheck('${o.occ}','${esc(c)}')" title="${ck[c] ? new Date(ck["_t_" + c] || 0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""}">${ck[c] ? "✓" : ""}</button></div>`).join("")}</div>`; });
+    h += `<div class="ck-row ${arrived(o) ? "done" : ""} ${o.plus ? "plus" : ""}" style="--cols:${cols.length}"><div><div class="nm">${o.plus ? "↳ " : ""}${esc(o.name)}${!o.plus && hotelConf(o.key) ? ` <span class="hotel-chip" onclick="showConf('${o.key}')">🏨 ${esc(hotelConf(o.key))}</span>` : ""}</div><div class="sub">${esc(o.sub)}${t ? " · " + esc(t.name) : ""}</div></div>${cols.map(c => `<div class="ck"><button class="${ckState(ck[c])}" onclick="toggleCheck('${o.occ}','${esc(c)}')" title="${ck[c] ? new Date(ck["_t_" + c] || 0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""}">${ck[c] === true ? "✓" : ck[c] === "no" ? "✗" : ""}</button></div>`).join("")}</div>`; });
   if (!list.length) h += `<div style="padding:16px;text-align:center;color:var(--muted);font-size:.85rem;">No guests match.</div>`;
   $("checkList").innerHTML = h;
 }
