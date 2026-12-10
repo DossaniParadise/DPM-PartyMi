@@ -445,7 +445,7 @@
     <div id="checkList"></div>
   </section>
 </main>
-<footer>DPM PartyMi · v3.0 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
+<footer>DPM PartyMi · v3.0.1 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
 
 <!-- Extra guest modal -->
 <div class="backdrop" id="extraModal"><div class="modal">
@@ -683,14 +683,21 @@ function buildRoster() {
   if (incl.dm !== false) Object.values(coaches).forEach(c => roster["dm_" + c.id] = { key: "dm_" + c.id, name: personName(c.name), group: "dm", sub: "District Manager", cluster: "dm_" + c.id, phone: c.phone, email: c.email });
   if (incl.support !== false) Object.values(staff).filter(s => !/executive/i.test(s.department || "")).forEach(s => { const dept = (s.department || "Support").trim(); roster["ss_" + s.id] = { key: "ss_" + s.id, name: personName(s.name), group: "support", sub: [s.title, dept].filter(Boolean).join(" · "), cluster: "support_" + dept.toLowerCase(), phone: s.phone, email: s.email }; });
   if (incl.tech !== false) Object.values(techs).forEach(t => roster["tech_" + t.id] = { key: "tech_" + t.id, name: personName(t.name), group: "tech", sub: "Repair Technician" + (t.zone ? " · " + t.zone : ""), cluster: "tech", phone: t.phone, email: t.email });
+  // Store leaders: every GM at a store is invited. A store with no GM invites its next-in-line
+  // (AGM, else the first manager listed) so no store goes unrepresented.
   if (incl.gm !== false) Object.values(rests).forEach(r => {
-    const gm = managersOf(r).find(m => /^gm$/i.test(m.title || "") && (m.name || "").trim());
-    if (!gm) return;
+    const mgrs = managersOf(r).filter(m => (m.name || "").trim());
+    let invite = mgrs.filter(m => /^gm$/i.test(m.title || ""));
+    let standIn = false;
+    if (!invite.length) { const agm = mgrs.find(m => /^agm$/i.test(m.title || "")) || mgrs[0]; if (agm) { invite = [agm]; standIn = true; } }
+    if (!invite.length) return;
     const dm = coachIds(r).find(id => coaches[id]);
     const div = divisionOf(r);
-    const key = gmKey(gm.name);
-    if (roster[key]) { roster[key].sub += " + " + storeShort(r); roster[key].stores.push(r.id); return; }
-    roster[key] = { key, name: personName(gm.name), group: "gm", sub: "GM · " + storeShort(r) + " · " + (DIV_LABEL[div] || div), cluster: dm ? "dm_" + dm : (dirs[r.assignedDirectorId] ? "do_" + r.assignedDirectorId : "gm_other"), phone: gm.phone, division: div, stores: [r.id] };
+    invite.forEach(m => {
+      const key = gmKey(m.name); const t0 = (m.title || "").trim(); const title = standIn ? ((/^(gm|agm)$/i.test(t0) ? t0.toUpperCase() : t0.split(/\s+/).map(titleCase).join(" ")) || "Manager") + " (no GM)" : "GM";
+      if (roster[key]) { roster[key].sub += " + " + storeShort(r); roster[key].stores.push(r.id); return; }
+      roster[key] = { key, name: personName(m.name), group: "gm", sub: title + " · " + storeShort(r) + " · " + (DIV_LABEL[div] || div), cluster: dm ? "dm_" + dm : (dirs[r.assignedDirectorId] ? "do_" + r.assignedDirectorId : "gm_other"), phone: m.phone, division: div, stores: [r.id], standIn };
+    });
   });
   migrateLegacyGmKeys(rests);
   Object.values(state.extras || {}).forEach(x => roster[x.id] = { key: x.id, name: x.name, group: x.group || "extra", sub: x.role || GROUPS[x.group || "extra"].label, cluster: x.near || (x.group === "extra" ? "extra" : x.group === "exec" ? "exec" : x.group === "tech" ? "tech" : x.group === "support" ? "support_other" : "extra"), extra: true });
