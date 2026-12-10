@@ -377,6 +377,7 @@
       <button class="btn" onclick="bulkPlusOne(false)">Clear all +1s</button>
       <button class="btn" onclick="openHotelImport()">🏨 Hotel list</button>
       <button class="btn" onclick="openCompare()">📋 Compare sheet</button>
+      <button class="btn" onclick="openDupes()">🧹 Duplicates</button>
       <button class="btn primary" onclick="openExtra(null)">+ Add guest</button>
     </div>
     <div id="guestList"></div>
@@ -445,7 +446,7 @@
     <div id="checkList"></div>
   </section>
 </main>
-<footer>DPM PartyMi · v3.0.1 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
+<footer>DPM PartyMi · v3.1 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
 
 <!-- Extra guest modal -->
 <div class="backdrop" id="extraModal"><div class="modal">
@@ -512,6 +513,13 @@
     </div>
   </div>
   <div class="mf"><button class="btn danger" onclick="deleteFixture()" style="margin-right:auto;">Delete</button><button class="btn" onclick="closeModal('fixModal')">Cancel</button><button class="btn primary" onclick="saveFixture()">Save</button></div>
+</div></div>
+
+<!-- Duplicates modal -->
+<div class="backdrop" id="dupModal"><div class="modal" style="max-width:760px;">
+  <div class="mh"><h3>Duplicate guests</h3><button class="x" onclick="closeModal('dupModal')">×</button></div>
+  <div class="mb" id="dupBody"></div>
+  <div class="mf"><span id="dupMeta" style="margin-right:auto;font-size:.72rem;color:var(--muted);align-self:center;"></span><button class="btn" onclick="closeModal('dupModal')">Close</button><button class="btn primary" id="dupApply" onclick="applyDupes()" disabled>Merge ticked</button></div>
 </div></div>
 
 <!-- Compare-with-spreadsheet modal -->
@@ -708,7 +716,42 @@ function migrateKey(oldK, newK) {
   if (state.guests[oldK]) { state.guests[newK] = Object.assign({}, state.guests[oldK], state.guests[newK] || {}); delete state.guests[oldK]; moved = true; }
   for (const sk in state.seats) { const v = state.seats[sk]; if (v === "g:" + oldK) { state.seats[sk] = "g:" + newK; moved = true; } else if (v === "p:" + oldK) { state.seats[sk] = "p:" + newK; moved = true; } }
   ["g:", "p:"].forEach(pf => { if (state.checkin[pf + oldK]) { state.checkin[pf + newK] = state.checkin[pf + oldK]; delete state.checkin[pf + oldK]; moved = true; } });
+  const h = state.hotel || {}; [["conf", ""], ["conf", "p:"], ["email", ""], ["email", "p:"]].forEach(([m, pf]) => { if (h[m] && h[m][pf + oldK]) { if (!h[m][pf + newK]) h[m][pf + newK] = h[m][pf + oldK]; delete h[m][pf + oldK]; moved = true; } });
   return moved;
+}
+/* ---- name similarity (for merging hand-typed people with FindMi records, and for the duplicate scan) ---- */
+function editDist(a, b) { const m = a.length, n = b.length; if (!m) return n; if (!n) return m; let prev = Array.from({ length: n + 1 }, (_, j) => j); for (let i = 1; i <= m; i++) { const cur = [i]; for (let j = 1; j <= n; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = cur; } return prev[n]; }
+// 2 = same person, 1 = probably (typo / nickname / initial), 0 = different
+function nameMatch(a, b) {
+  if (samePerson(a, b)) return 2;
+  const A = normName(personName(a)).split(" ").filter(Boolean), B = normName(personName(b)).split(" ").filter(Boolean);
+  if (A.length < 2 || B.length < 2) return 0;
+  const la = A[A.length - 1], lb = B[B.length - 1], fa = A[0], fb = B[0];
+  const lastOk = la === lb || editDist(la, lb) <= Math.max(1, Math.floor(la.length / 4));
+  if (!lastOk) { // reversed order? "Adams Bethany"
+    if (fa === lb && la === fb) return 2; return 0;
+  }
+  if (fa === fb) return 2;
+  if (editDist(fa, fb) <= 2 || fa.startsWith(fb) || fb.startsWith(fa) || fa[0] === fb[0] && (fa.length === 1 || fb.length === 1)) return 1;
+  return 0;
+}
+// Everything attached to `from` moves onto `to` (to's own values win on conflicts); `from` is removed if it was hand-added.
+function mergeGuest(from, to) {
+  if (from === to) return [];
+  const before = JSON.stringify({ g: state.guests[to], c: [state.checkin["g:" + to], state.checkin["p:" + to]] });
+  const fromG = Object.assign({}, state.guests[from] || {}); const toG = Object.assign({}, state.guests[to] || {});
+  migrateKey(from, to);
+  // keep the better of the two for the common fields
+  const merged = Object.assign({}, fromG, toG); ["plusOne", "award", "needsInvite"].forEach(f => { if (fromG[f] === true && toG[f] === undefined) merged[f] = true; });
+  if (fromG.rsvp && fromG.rsvp !== "invited" && (!toG.rsvp || toG.rsvp === "invited")) merged.rsvp = fromG.rsvp;
+  ["plusOneName", "note", "email", "hotelRsvp", "hotelGuests"].forEach(f => { if (!merged[f] && fromG[f]) merged[f] = fromG[f]; });
+  delete merged.needsInvite; state.guests[to] = merged;
+  const fields = [[["guests", to], merged], [["guests", from], undefined]];
+  if (state.extras[from]) { delete state.extras[from]; fields.push([["extras", from], undefined]); }
+  for (const sk in state.seats) if (state.seats[sk] === "g:" + to || state.seats[sk] === "p:" + to) fields.push([["seats", sk], state.seats[sk]]);
+  ["g:", "p:"].forEach(pf => { fields.push([["checkin", pf + from], undefined]); if (state.checkin[pf + to]) fields.push([["checkin", pf + to], state.checkin[pf + to]]); });
+  fields.push([["hotel", "conf"], (state.hotel || {}).conf || {}], [["hotel", "email"], (state.hotel || {}).email || {}]);
+  return fields;
 }
 // Older versions keyed GMs by store (gm_<storeId>); re-key them by person once so a GM who moves keeps their RSVP and seat.
 let legacyMigrated = false;
@@ -813,11 +856,19 @@ window.syncFindMi = async function () {
     // same person, new key (promoted GM → DM, DM → Director…): carry their RSVP / seat / check-in across
     gone.slice().forEach(ok => { const nk = added.find(ak => samePerson(prev[ok].name, cur[ak].name)); if (nk) { migr.push({ from: ok, to: nk, name: cur[nk].name, fromSub: prev[ok].sub, toSub: cur[nk].sub }); gone.splice(gone.indexOf(ok), 1); added.splice(added.indexOf(nk), 1); } });
   }
-  syncPlan = { prev, cur, added, gone, changed, migr };
+  // Hand-added guests who are really one of the "new" FindMi people → propose a merge instead of a duplicate
+  const merges = [];
+  added.slice().forEach(ak => { const cand = Object.values(state.extras || {}).map(x => ({ x, m: nameMatch(x.name, cur[ak].name) })).filter(c => c.m > 0).sort((a, b) => b.m - a.m)[0];
+    if (cand) { merges.push({ from: cand.x.id, to: ak, fromName: cand.x.name, toName: cur[ak].name, sure: cand.m === 2, sub: cur[ak].sub }); added.splice(added.indexOf(ak), 1); } });
+  const mergeKeys = new Set(merges.flatMap(m => [m.from, m.to]));
+  const dups = findDuplicates().filter(grp => !grp.some(g => mergeKeys.has(g.key)));
+  syncPlan = { prev, cur, added, gone, changed, migr, merges, dups };
   let h = "";
   if (!prev) h += `<div class="sy info"><div class="d">First sync — the current FindMi guest list (${Object.keys(cur).length} people) becomes the baseline. From next week on you'll see exactly who is new, who left, and who changed role or store.</div></div>`;
   else if (!added.length && !gone.length && !changed.length && !migr.length) h += `<div class="sync-ok">✓ No personnel changes since ${new Date(state.snapshot.at).toLocaleString()}.</div>`;
   const row = (tag, label, t, d) => `<div class="sy info"><div><div class="t"><span class="tag ${tag}">${label}</span>${t}</div>${d ? `<div class="d">${d}</div>` : ""}</div></div>`;
+  if (merges.length) { h += `<div class="sync-sect"><h4>Already on your list by hand — merge <span class="n">${merges.length}</span></h4>`; merges.forEach((m, i) => h += `<div class="sy"><input type="checkbox" data-m="${i}" ${m.sure ? "checked" : ""}><div><div class="t"><span class="tag role">${m.sure ? "Same person" : "Probably"}</span>${esc(m.fromName)} (added by hand) = <b>${esc(m.toName)}</b> from FindMi</div><div class="d">${esc(m.sub)} — their RSVP, +1, seat, check-in and hotel number move onto the FindMi record; the hand-typed copy is removed. ${m.sure ? "" : "Names differ slightly — untick if these are two different people."}</div></div></div>`); h += `</div>`; }
+  if (dups.length) { h += `<div class="sync-sect"><h4>Possible duplicates already on the list <span class="n">${dups.length}</span></h4><div class="sy info"><div class="d">Use <b>🧹 Duplicates</b> on the Guest list to review and merge these: ${esc(dups.map(d => d.map(g => g.name).join(" / ")).join(" · "))}</div></div></div>`; }
   if (added.length) { h += `<div class="sync-sect"><h4>New — need an invite <span class="n">${added.length}</span></h4>`; added.sort((a, b) => cur[a].name.localeCompare(cur[b].name)).forEach(k => h += row("new", "New", `${esc(cur[k].name)}`, `${esc(cur[k].sub)}${roster[k] && roster[k].phone ? " · " + esc(fmtPhone(roster[k].phone)) : ""}`)); h += `<div class="d" style="font-size:.72rem;color:var(--muted);padding:6px 8px;">They're added to the guest list with a <b>NEW · needs invite</b> tag. Click the tag (or use the "Needs invite" filter) once you've sent the invite.</div></div>`; }
   if (migr.length) { h += `<div class="sync-sect"><h4>Changed role — RSVP &amp; seat carried over <span class="n">${migr.length}</span></h4>`; migr.forEach(m => h += row("role", "Role", `${esc(m.name)}: ${esc(m.fromSub)} → <b>${esc(m.toSub)}</b>`, `Their RSVP, +1, seat and check-in move to the new record. (Auto-seat may want to re-group them — re-run it when you're ready.)`)); h += `</div>`; }
   if (changed.length) { h += `<div class="sync-sect"><h4>Moved / renamed <span class="n">${changed.length}</span></h4>`; changed.forEach(c => h += row("chg", "Changed", `${esc(c.to.name)}`, `${esc(c.from.sub)} → <b>${esc(c.to.sub)}</b>${c.from.name !== c.to.name ? " · was \"" + esc(c.from.name) + "\"" : ""} — RSVP and seat unchanged.`)); h += `</div>`; }
@@ -828,14 +879,15 @@ window.syncFindMi = async function () {
 };
 window.applySync = function () {
   if (!syncPlan || !guardEvent("FindMi sync")) return;
-  const { cur, added, gone, migr } = syncPlan;
+  const { cur, added, gone, migr, merges } = syncPlan;
   migr.forEach(m => migrateKey(m.from, m.to));
+  let merged = 0; (merges || []).forEach((m, i) => { const cb = document.querySelector(`#syncBody input[data-m="${i}"]`); if (cb && cb.checked) { mergeGuest(m.from, m.to); merged++; } else added.push(m.to); });
   added.forEach(k => { state.guests[k] = Object.assign({}, gInfo(k), { needsInvite: true, firstSeen: Date.now() }); });
   gone.forEach(k => { if (state.guests[k]) { state.guests[k] = Object.assign({}, state.guests[k], { goneAt: Date.now() }); } });   // kept (harmless) in case they come back
   state.snapshot = { at: Date.now(), people: cur };
-  const parts = []; if (added.length) parts.push(added.length + " new"); if (migr.length) parts.push(migr.length + " role change" + (migr.length === 1 ? "" : "s")); if (gone.length) parts.push(gone.length + " gone");
+  const parts = []; if (merged) parts.push(merged + " merged"); if (added.length) parts.push(added.length + " new"); if (migr.length) parts.push(migr.length + " role change" + (migr.length === 1 ? "" : "s")); if (gone.length) parts.push(gone.length + " gone");
   save("FindMi sync" + (parts.length ? ": " + parts.join(", ") : " (no changes)"));
-  closeModal("syncModal"); render(); if (added.length) { showTab("guests"); setFilter("invite"); }
+  closeModal("syncModal"); buildRoster(); render(); if (added.length) { showTab("guests"); setFilter("invite"); }
   toast(parts.length ? "Synced — " + parts.join(", ") : "Synced — no personnel changes");
 };
 
@@ -1201,6 +1253,34 @@ function renderLocks() {
   $("lockRows").innerHTML = list.map(g => { const cur = lockOf(g.key); const t = cur && state.tables.find(x => x.id === cur); return `<div class="lock-row"><div><b>${cur ? "🔒 " : ""}${esc(g.name)}</b>${hasPlus(g.key) ? " <span class=\"sub\">+1</span>" : ""}<div class="sub">${esc(g.sub)}</div></div><input placeholder="#" value="${t ? esc(String(t.name).replace(/\D/g, "") || t.name) : ""}" onchange="setLockByNumber('${g.key}', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}"><select class="lock-sel ${cur ? "on" : ""}" onchange="setLock('${g.key}', this.value)">${lockOptions(g.key)}</select></div>`; }).join("") || `<div style="padding:12px;color:var(--muted);text-align:center;">No one matches.</div>`;
 }
 
+/* ---- duplicate scan ---- */
+function findDuplicates() {
+  const gs = Object.values(roster).filter(g => !hidden(g.key)); const groups = [], used = new Set();
+  gs.forEach((a, i) => { if (used.has(a.key)) return; const grp = [a]; gs.slice(i + 1).forEach(b => { if (!used.has(b.key) && nameMatch(a.name, b.name) > 0) { grp.push(b); used.add(b.key); } }); if (grp.length > 1) { used.add(a.key); groups.push(grp); } });
+  return groups;
+}
+let dupPlan = null;
+window.openDupes = () => {
+  const groups = findDuplicates(); dupPlan = groups;
+  let h = groups.length ? `<p style="font-size:.76rem;color:var(--muted);margin-bottom:8px;">People whose names match or nearly match. For each group pick who to <b>keep</b>; the others' RSVP, +1, seat, check-in and hotel number move onto them and hand-added copies are removed. FindMi records can't be deleted — if two FindMi people really are the same person, fix the name in FindMi.</p>` : `<div class="sync-ok">✓ No duplicate names found.</div>`;
+  groups.forEach((grp, i) => {
+    const sure = grp.every(g => nameMatch(grp[0].name, g.name) === 2);
+    const keepDefault = (grp.find(g => !g.extra) || grp[0]).key;
+    const fmCount = grp.filter(g => !g.extra).length;
+    h += `<div class="colrow"><div class="top"><label class="tog" style="font-size:.85rem;"><input type="checkbox" data-g="${i}" ${sure && fmCount <= 1 ? "checked" : ""} onchange="dupCount()"> <span class="tag ${sure ? "role" : "chg"}">${sure ? "Same name" : "Similar"}</span> ${grp.map(g => esc(g.name)).join(" <span style='color:var(--muted)'>/</span> ")}</label></div>
+      <div class="opts" style="flex-direction:column;align-items:flex-start;gap:4px;">${grp.map(g => `<label><input type="radio" name="keep${i}" value="${g.key}" ${g.key === keepDefault ? "checked" : ""}> <b>Keep</b> ${esc(g.name)} — ${esc(g.sub)} · ${g.extra ? "added by hand" : "FindMi"} · RSVP ${RSVP_LABEL[rsvp(g.key)]}${hasPlus(g.key) ? " · +1" : ""}${tableOfOcc("g:" + g.key) ? " · " + esc(tableOfOcc("g:" + g.key).name) : ""}${hotelConf(g.key) ? " · 🏨" : ""}</label>`).join("")}</div>
+      ${fmCount > 1 ? `<div class="d" style="font-size:.7rem;color:var(--warn);margin-top:4px;">More than one FindMi record — merging will hide the other FindMi copy rather than delete it.</div>` : ""}</div>`;
+  });
+  $("dupBody").innerHTML = h; $("dupMeta").textContent = groups.length + " group" + (groups.length === 1 ? "" : "s") + " · " + Object.values(roster).filter(g => !hidden(g.key)).length + " people"; dupCount(); $("dupModal").classList.add("active");
+};
+window.dupCount = () => { const n = document.querySelectorAll("#dupBody input[data-g]:checked").length; $("dupApply").disabled = !n; $("dupApply").textContent = n ? `Merge ${n} group${n === 1 ? "" : "s"}` : "Merge ticked"; };
+window.applyDupes = () => {
+  if (!dupPlan) return; let fields = [], n = 0;
+  document.querySelectorAll("#dupBody input[data-g]:checked").forEach(cb => { const grp = dupPlan[Number(cb.dataset.g)]; const keep = (document.querySelector(`input[name="keep${cb.dataset.g}"]:checked`) || {}).value || grp[0].key;
+    grp.forEach(g => { if (g.key === keep) return; fields = fields.concat(mergeGuest(g.key, keep)); if (!g.extra) { state.guests[g.key] = Object.assign({}, gInfo(g.key), { hidden: true, mergedInto: keep }); fields.push([["guests", g.key], state.guests[g.key]]); } n++; }); });
+  patch(fields, "Merged " + n + " duplicate guest" + (n === 1 ? "" : "s"));
+  buildRoster(); closeModal("dupModal"); render(); toast(n + " duplicate" + (n === 1 ? "" : "s") + " merged");
+};
 /* ---- compare with the master spreadsheet ---- */
 let cmpPlan = null;
 window.openCompare = () => { cmpPlan = null; $("cFile").textContent = "No file selected"; $("cBody").innerHTML = ""; $("cMeta").textContent = ""; $("cApply").disabled = true; $("cmpModal").classList.add("active"); };
