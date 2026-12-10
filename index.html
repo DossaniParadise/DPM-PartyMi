@@ -194,22 +194,43 @@
   .offline { background: var(--warn-bg); color: var(--warn); font-size: .72rem; font-weight: 700; text-align: center; padding: 4px; display: none; }
   .offline.show { display: block; }
   /* ---- check-in ---- */
+  .ck-top { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; position: sticky; top: 56px; z-index: 20; background: var(--bg); padding: 6px 0; }
+  .ck-search { position: relative; flex: 1 1 320px; max-width: 640px; }
+  .ck-search .ico { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); pointer-events: none; opacity: .6; }
+  .ck-search input { width: 100%; padding: 12px 40px 12px 40px; border-radius: 999px; font-size: 1.05rem; border: 2px solid var(--line-2); }
+  .ck-search input:focus { border-color: var(--navy); }
+  .ck-search .clr { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 26px; height: 26px; border-radius: 50%; border: none; background: var(--line); color: var(--muted); display: none; align-items: center; justify-content: center; font-size: 15px; }
+  .walkin { background: #fff; border: 2px solid var(--navy); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; box-shadow: var(--shadow-md); }
+  .walkin input { flex: 1 1 180px; padding: 9px 10px; font-size: .95rem; }
   .ck-prog { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-  .ck-prog .cp { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; min-width: 130px; flex: 1; box-shadow: var(--shadow-sm); }
+  .ck-prog .cp { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 7px 12px; min-width: 120px; flex: 1; box-shadow: var(--shadow-sm); cursor: default; }
   .ck-prog .cp .l { font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .ck-prog .cp .v { font-weight: 800; font-size: 1.1rem; } .ck-prog .cp .bar { height: 6px; border-radius: 999px; background: var(--line); margin-top: 4px; overflow: hidden; } .ck-prog .cp .bar i { display: block; height: 100%; background: var(--ok); border-radius: 999px; }
-  .ck-head, .ck-row { display: grid; grid-template-columns: minmax(160px, 1fr) repeat(var(--cols, 4), minmax(64px, 90px)); gap: 6px; align-items: center; padding: 8px 12px; border-bottom: 1px solid var(--line); }
-  #checkList { overflow: visible; }
-  .ck-head { border-radius: 12px 12px 0 0; background: var(--surface-2); font-size: .64rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); position: sticky; top: 56px; z-index: 5; text-align: center; }
-  .ck-head > :first-child { text-align: left; }
-  .ck-row:last-child { border-bottom: none; } .ck-row.done { background: #f0fdf4; } .ck-row.plus .nm { font-weight: 600; color: var(--ink-2); }
-  .ck-row .nm { font-weight: 700; } .ck-row .sub { font-size: .7rem; color: var(--muted); }
-  .ck { display: flex; align-items: center; justify-content: center; }
-  .ck button { width: 40px; height: 36px; border-radius: 8px; border: 1.5px solid var(--line-2); background: #fff; font-size: 1rem; color: var(--faint); }
-  .ck button.on { background: var(--ok); border-color: var(--ok); color: #fff; }
-  .ck button.no { background: var(--red); border-color: var(--red); color: #fff; }
-  @media (max-width: 640px) { .ck-head, .ck-row { grid-template-columns: minmax(120px, 1fr) repeat(var(--cols, 4), minmax(44px, 60px)); padding: 6px 8px; gap: 4px; } .ck-head { top: 98px; font-size: .56rem; } .ck button { width: 38px; height: 34px; } }
-
+  .ck-row { display: grid; grid-template-columns: 150px minmax(0, 1fr) auto auto; gap: 8px 12px; align-items: center; padding: 8px 12px; background: #fff; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 6px; box-shadow: var(--shadow-sm); }
+  .ck-row.done { background: #f0fdf4; border-color: #bbf7d0; } .ck-row.noshow { background: #fff7f7; border-color: #fecaca; }
+  .ck-row.plus { margin-left: 28px; background: #fafafa; } .ck-row.plus.done { background: #f0fdf4; }
+  .ck-row .nm { font-weight: 800; font-size: 1.05rem; line-height: 1.2; } .ck-row.plus .nm { font-weight: 700; font-size: .95rem; }
+  .ck-row .sub { font-size: .76rem; color: var(--muted); margin-top: 2px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .ck-row .tbl { font-weight: 800; color: var(--navy); background: var(--tint-2); padding: 1px 8px; border-radius: 999px; font-size: .72rem; }
+  .ck-row .pill.walk { background: #fef3c7; color: #92400e; } .ck-row .pill.noinv { background: var(--bad-bg); color: var(--bad); }
+  .arr { width: 150px; height: 56px; border-radius: 12px; border: 2px solid var(--line-2); background: #fff; font-weight: 800; font-size: .95rem; color: var(--ink-2); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+  .arr small { font-weight: 600; font-size: .66rem; opacity: .85; }
+  .arr.on { background: var(--ok); border-color: var(--ok); color: #fff; } .arr.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .arr:active { transform: scale(.97); }
+  .cks { display: flex; gap: 5px; }
+  .ck { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .ck button { width: 44px; height: 40px; border-radius: 9px; border: 1.5px solid var(--line-2); background: #fff; font-size: 1.05rem; color: var(--faint); }
+  .ck button.on { background: var(--ok); border-color: var(--ok); color: #fff; } .ck button.no { background: var(--red); border-color: var(--red); color: #fff; }
+  .ck label { font-size: .56rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); max-width: 52px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ck-acts { display: flex; gap: 4px; }
+  .ck-acts .btn { padding: 6px 10px; }
+  .p1name { font-size: .85rem; padding: 4px 8px; width: 170px; }
+  .ck-empty { padding: 20px; text-align: center; color: var(--muted); }
+  .ck-hit { outline: 3px solid var(--gold); }
+  @media (max-width: 760px) {
+    .ck-top { top: 98px; } .ck-row { grid-template-columns: 110px minmax(0, 1fr); } .ck-row .cks, .ck-row .ck-acts { grid-column: 1 / -1; justify-content: flex-start; }
+    .arr { width: 110px; height: 50px; font-size: .85rem; } .ck button { width: 40px; height: 36px; }
+  }
   /* ---- modal ---- */
   .backdrop { position: fixed; inset: 0; background: rgba(15,23,42,.45); display: none; align-items: center; justify-content: center; z-index: 500; padding: 12px; }
   .backdrop.active { display: flex; }
@@ -262,7 +283,7 @@
   }
   @media (pointer: coarse) {
     .seg button { padding: 8px 13px; } .tog input { width: 20px; height: 20px; } .btn { padding: 8px 14px; } .btn.xs { padding: 5px 10px; }
-    .ck button { width: 46px; height: 42px; font-size: 1.15rem; } .lock-sel { padding: 6px 4px; } .x { padding: 6px 10px; }
+    .ck button { width: 48px; height: 44px; font-size: 1.15rem; } .arr { height: 60px; } .lock-sel { padding: 6px 4px; } .x { padding: 6px 10px; }
     .chip { cursor: default; }
   }
   @media (max-width: 900px) {
@@ -321,6 +342,7 @@
       <input type="search" id="q" placeholder="Search guests, stores, departments…" oninput="renderGuests()">
       <div class="seg" id="filtSeg"><button class="on" data-f="all" onclick="setFilter('all')">All</button><button data-f="yes" onclick="setFilter('yes')">Yes</button><button data-f="invited" onclick="setFilter('invited')">No reply</button><button data-f="no" onclick="setFilter('no')">No</button><button data-f="invite" onclick="setFilter('invite')">Needs invite</button><button data-f="hidden" onclick="setFilter('hidden')">Hidden</button></div>
       <span style="flex:1"></span>
+      <button class="btn" onclick="exportGuests()">⬇ Export</button>
       <button class="btn" onclick="bulkPlusOne(true)">+1 for everyone</button>
       <button class="btn" onclick="bulkPlusOne(false)">Clear all +1s</button>
       <button class="btn" onclick="openHotelImport()">🏨 Hotel list</button>
@@ -369,18 +391,27 @@
 
   <!-- CHECK-IN -->
   <section class="view" id="viewCheckin">
-    <div class="toolbar">
-      <input type="search" id="cq" placeholder="Find a guest…" oninput="renderCheckin()" autocomplete="off">
-      <div class="seg" id="cfSeg"><button class="on" data-f="all" onclick="setCheckFilter('all')">All</button><button data-f="pending" onclick="setCheckFilter('pending')">Not arrived</button><button data-f="done" onclick="setCheckFilter('done')">Arrived</button></div>
-      <span style="flex:1"></span>
+    <div class="ck-top">
+      <div class="ck-search"><span class="ico">🔍</span><input type="search" id="cq" placeholder="Type a name, store, table or confirmation #…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" oninput="ckSearch()" onkeydown="ckKey(event)"><button class="clr" id="cqClr" onclick="ckClear()" aria-label="Clear">×</button></div>
+      <div class="seg" id="cfSeg"><button class="on" data-f="all" onclick="setCheckFilter('all')">All</button><button data-f="pending" onclick="setCheckFilter('pending')">Not arrived</button><button data-f="done" onclick="setCheckFilter('done')">Arrived</button><button data-f="walkin" onclick="setCheckFilter('walkin')">Walk-ins</button></div>
+      <button class="btn primary" onclick="openWalkin()">➕ Walk-in</button>
+      <button class="btn" onclick="exportCheckin()">⬇ Export</button>
       <button class="btn" onclick="openCheckCols()">Columns</button>
-      <button class="btn primary" onclick="startKiosk()">📱 Kiosk mode</button>
+      <button class="btn" onclick="startKiosk()">📱 Kiosk</button>
+    </div>
+    <div id="walkinBox" class="walkin" style="display:none;">
+      <b>Walk-in (not on the list)</b>
+      <input id="wName" placeholder="Full name" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();saveWalkin();}">
+      <input id="wRole" placeholder="Who are they? (e.g. spouse of Rick, vendor)" autocomplete="off" onkeydown="if(event.key==='Enter'){event.preventDefault();saveWalkin();}">
+      <label class="tog"><input type="checkbox" id="wPlus"> brought a +1</label>
+      <button class="btn primary" onclick="saveWalkin()">Add &amp; mark arrived</button>
+      <button class="btn" onclick="closeWalkin()">Cancel</button>
     </div>
     <div class="ck-prog" id="ckProg"></div>
-    <div class="group" id="checkList"></div>
+    <div id="checkList"></div>
   </section>
 </main>
-<footer>DPM PartyMi · v2.3.1 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
+<footer>DPM PartyMi · v2.4 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
 
 <!-- Extra guest modal -->
 <div class="backdrop" id="extraModal"><div class="modal">
@@ -511,7 +542,7 @@
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, setDoc, updateDoc, onSnapshot, FieldPath, deleteField, arrayUnion } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
   const app = initializeApp({
     apiKey: "AIzaSyBk_jtI46d_5BZTK-mXIP_78R-X59Bo0oc",
     authDomain: "partymi.firebaseapp.com",
@@ -521,7 +552,7 @@
     appId: "1:9170595743:web:36a2106053c9389cd117aa"
   });
   let db; try { db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); } catch (e) { db = initializeFirestore(app, {}); }
-  window.FS = { db, doc, setDoc, onSnapshot };
+  window.FS = { db, doc, setDoc, updateDoc, onSnapshot, FieldPath, deleteField, arrayUnion };
   window.dispatchEvent(new Event("firebase-ready"));
 </script>
 
@@ -663,6 +694,18 @@ function save(label, opts) {
   lastSnap = JSON.stringify(state); cacheLocal(); $("undoBtn").disabled = !undoStack.length;
   clearTimeout(saveT); saveT = setTimeout(async () => { try { await FS.setDoc(FS.doc(FS.db, "party", "main"), state); } catch (e) { toast("Save failed: " + e.message); } }, 250);
 }
+/* Granular write: only the named fields are sent (Firestore merges them server-side), so several
+   people checking guests in at once never overwrite each other. `fields` = [[pathSegments, value]];
+   value === undefined deletes the field. Local state must already be updated by the caller. */
+function patch(fields, label) {
+  const entry = { t: Date.now(), who: editorName() || "desk", a: label || "Edit" };
+  state.log = (state.log || []).concat([entry]).slice(-400); lastSnap = JSON.stringify(state); cacheLocal();
+  if (!FS.updateDoc || !FS.FieldPath) { save(false, { noUndo: true }); return; }
+  const args = [FS.doc(FS.db, "party", "main")];
+  fields.forEach(([path, v]) => { args.push(new FS.FieldPath(...path), v === undefined ? FS.deleteField() : v); });
+  args.push(new FS.FieldPath("log"), FS.arrayUnion(entry));
+  FS.updateDoc(...args).catch(e => { console.warn("patch failed, falling back to full save", e); save(false, { noUndo: true }); });
+}
 window.undo = () => { if (!undoStack.length) return; const prev = JSON.parse(undoStack.pop()); const log = state.log || []; const lastAct = log.length ? log[log.length - 1].a : "change"; state = prev; state.log = log.concat([{ t: Date.now(), who: editorName() || "someone", a: "Undid: " + lastAct }]).slice(-400); lastSnap = JSON.stringify(state); cacheLocal(); $("undoBtn").disabled = !undoStack.length; clearTimeout(saveT); saveT = setTimeout(async () => { try { await FS.setDoc(FS.doc(FS.db, "party", "main"), state); } catch (e) {} }, 250); buildRoster(); render(); toast("Undone: " + lastAct); };
 window.openLog = () => { const log = (state.log || []).slice().reverse().slice(0, 150); $("logBody").innerHTML = log.length ? log.map(l => `<div style="display:flex;gap:10px;padding:5px 0;border-bottom:1px solid var(--line);"><span style="color:var(--muted);white-space:nowrap;min-width:120px;">${new Date(l.t).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</span><span style="min-width:80px;font-weight:700;">${esc(l.who)}</span><span>${esc(l.a)}</span></div>`).join("") : `<div class="empty" style="color:var(--muted);">No changes logged yet.</div>`; $("logModal").classList.add("active"); };
 function startFirestore() {
@@ -728,7 +771,7 @@ async function loadFindMi() {
 /* ============================================================
    RENDER
    ============================================================ */
-function render() { pruneSeats(); renderStrip(); renderGuests(); renderSeating(); renderCheckin(); renderBudget(); syncLayoutUI(); $("partyName").textContent = state.settings.name || "Guest list & seating"; $("onlyYes").checked = !!state.settings.onlyYes; }
+function render() { pruneSeats(); ckIndex = null; renderStrip(); renderGuests(); renderSeating(); renderCheckin(); renderBudget(); syncLayoutUI(); $("partyName").textContent = state.settings.name || "Guest list & seating"; $("onlyYes").checked = !!state.settings.onlyYes; }
 function renderStrip() {
   const keys = Object.keys(roster).filter(k => !hidden(k));
   const yes = keys.filter(k => rsvp(k) === "yes"), no = keys.filter(k => rsvp(k) === "no"), inv = keys.filter(k => rsvp(k) === "invited");
@@ -764,7 +807,7 @@ function renderGuests() {
         <div><div class="nm">${esc(g.name)}${hotelConf(g.key) ? ` <span class="hotel-chip" title="Hotel confirmation — tap to enlarge" onclick="showConf('${g.key}')">🏨 ${esc(hotelConf(g.key))}</span>` : ""}${gInfo(g.key).needsInvite ? ` <span class="pill invite" title="New since last sync — click when you've sent the invite" onclick="markInvited('${g.key}')">NEW · needs invite ✓</span>` : ""}${g.extra ? ` <button class="btn xs" onclick="openExtra('${g.key}')">✎</button>` : ""}</div><div class="sub">${esc(g.sub)}</div></div>
         <div class="seg rsvp"><button class="${r === "invited" ? "on" : ""}" onclick="setRsvp('${g.key}','invited')">?</button><button class="${r === "yes" ? "on yes" : ""}" onclick="setRsvp('${g.key}','yes')">Yes</button><button class="${r === "no" ? "on no" : ""}" onclick="setRsvp('${g.key}','no')">No</button></div>
         <label class="tog p1"><input type="checkbox" ${p ? "checked" : ""} onchange="setPlus('${g.key}', this.checked)"> +1</label>
-        <input class="p1n" placeholder="+1 name" value="${esc(gInfo(g.key).plusOneName || "")}" ${p ? "" : "disabled"} onchange="setField('${g.key}','plusOneName',this.value)">
+        <div class="p1n" style="display:flex;gap:4px;align-items:center;"><input placeholder="+1 name" value="${esc(gInfo(g.key).plusOneName || "")}" ${p ? "" : "disabled"} onchange="setField('${g.key}','plusOneName',this.value)">${p && hotelConf("p:" + g.key) ? `<span class="hotel-chip" onclick="showConf('${g.key}',true)">🏨</span>` : ""}</div>
         <input class="note" placeholder="Note (dietary, seating wish…)" value="${esc(gInfo(g.key).note || "")}" onchange="setField('${g.key}','note',this.value)">
         <div style="display:flex;gap:6px;align-items:center;justify-content:flex-end;"><select class="lock-sel" title="Lock to a table" onchange="setLock('${g.key}', this.value)">${lockOptions(g.key)}</select><span class="tbl-chip ${tb ? "" : "none"}">${tb ? esc(tb.name) : "unseated"}</span>${g.extra ? "" : `<button class="btn xs" title="${hidden(g.key) ? "Show on list" : "Hide from list (not invited)"}" onclick="setField('${g.key}','hidden',${hidden(g.key) ? "false" : "true"})">${hidden(g.key) ? "↩" : "✕"}</button>`}</div>
       </div>`;
@@ -773,11 +816,11 @@ function renderGuests() {
   });
   $("guestList").innerHTML = h || `<div class="group"><div style="padding:16px;color:var(--muted);text-align:center;">No guests match.</div></div>`;
 }
-window.setRsvp = (k, v) => { state.guests[k] = Object.assign({}, gInfo(k), { rsvp: v }); save("RSVP " + (v === "invited" ? "cleared" : v.toUpperCase()) + " — " + (roster[k] || {}).name); render(); };
-window.setPlus = (k, v) => { state.guests[k] = Object.assign({}, gInfo(k), { plusOne: v }); save((v ? "+1 added — " : "+1 removed — ") + (roster[k] || {}).name); render(); };
-window.setField = (k, f, v) => { state.guests[k] = Object.assign({}, gInfo(k), { [f]: v }); save((f === "hidden" ? (v ? "Hid " : "Unhid ") : f === "plusOneName" ? "+1 name — " : "Note — ") + (roster[k] || {}).name); render(); };
+window.setRsvp = (k, v) => { state.guests[k] = Object.assign({}, gInfo(k), { rsvp: v }); patch([[["guests", k, "rsvp"], v]], "RSVP " + (v === "invited" ? "cleared" : v.toUpperCase()) + " — " + (roster[k] || {}).name); render(); };
+window.setPlus = (k, v) => { state.guests[k] = Object.assign({}, gInfo(k), { plusOne: v }); if (!v) unseat("p:" + k); patch([[["guests", k, "plusOne"], v]], (v ? "+1 added — " : "+1 removed — ") + (roster[k] || {}).name); render(); };
+window.setField = (k, f, v) => { state.guests[k] = Object.assign({}, gInfo(k), { [f]: v }); patch([[["guests", k, f], v]], (f === "hidden" ? (v ? "Hid " : "Unhid ") : f === "plusOneName" ? "+1 name — " : "Note — ") + (roster[k] || {}).name); render(); };
 window.bulkPlusOne = on => { if (!confirm(on ? "Turn on a +1 for every guest on the list?" : "Remove the +1 from every guest?")) return; Object.keys(roster).forEach(k => { if (!hidden(k)) state.guests[k] = Object.assign({}, gInfo(k), { plusOne: on }); }); save(on ? "+1 for everyone" : "Cleared all +1s"); render(); };
-window.markInvited = k => { state.guests[k] = Object.assign({}, gInfo(k), { needsInvite: false, invitedAt: Date.now() }); save("Marked invited — " + (roster[k] || {}).name, { silent: true }); render(); };
+window.markInvited = k => { state.guests[k] = Object.assign({}, gInfo(k), { needsInvite: false, invitedAt: Date.now() }); patch([[["guests", k, "needsInvite"], false], [["guests", k, "invitedAt"], Date.now()]], "Marked invited — " + (roster[k] || {}).name); render(); };
 window.setOnlyYes = v => { state.settings.onlyYes = v; save(v ? "Seat confirmed only: on" : "Seat confirmed only: off"); render(); };
 
 /* ---- seating ---- */
@@ -1092,34 +1135,45 @@ function readHotelFile(file) {
   rd.readAsArrayBuffer(file);
 }
 window.parseHotel = rows => {
-  const pick = (row, re) => { for (const k of Object.keys(row)) if (re.test(k)) return String(row[k] ?? "").trim(); return ""; };
+  const pick = (row, re, not) => { for (const k of Object.keys(row)) if (re.test(k) && !(not && not.test(k))) return String(row[k] ?? "").trim(); return ""; };
   const guests = Object.values(roster).filter(g => !hidden(g.key));
-  hRows = rows.map(r => ({ name: pick(r, /name/i), conf: pick(r, /conf|number|#|res/i) })).filter(x => x.name && x.conf).map(x => {
-    const hits = guests.filter(g => samePerson(g.name, x.name));
-    return { name: x.name, conf: x.conf.toUpperCase(), key: hits.length === 1 ? hits[0].key : "", ambiguous: hits.length > 1 ? hits : null };
+  hRows = rows.map(r => ({ orig: pick(r, /name/i, /updat|new/i), updated: pick(r, /updat|new/i), conf: pick(r, /conf|number|#|res/i), email: pick(r, /mail/i) })).filter(x => (x.orig || x.updated) && x.conf).map(x => {
+    const name = x.updated || x.orig;                       // the reservation belongs to the updated name when there is one
+    const hits = guests.filter(g => samePerson(g.name, name));
+    const origHit = x.updated ? guests.find(g => samePerson(g.name, x.orig)) : null;
+    return { name, orig: x.orig, updated: x.updated, email: x.email, conf: x.conf.toUpperCase(), key: hits.length === 1 ? hits[0].key : "", ambiguous: hits.length > 1 ? hits : null, origKey: origHit ? origHit.key : "" };
   });
   renderHotelPreview();
 };
 function renderHotelPreview() {
   if (!hRows) return;
   const guests = Object.values(roster).sort((a, b) => a.name.localeCompare(b.name));
-  const opts = sel => `<option value="">— not a guest / skip —</option>` + guests.map(g => `<option value="${g.key}" ${g.key === sel ? "selected" : ""}>${esc(g.name)} (${esc(g.sub.split(" · ")[0])})</option>`).join("");
+  const opts = x => `<option value="">— skip —</option><option value="__new" ${x.key === "__new" ? "selected" : ""}>➕ Add "${esc(x.name)}" as a new guest</option>${x.origKey ? `<option value="__plus:${x.origKey}" ${x.key === "__plus:" + x.origKey ? "selected" : ""}>👥 Make them the +1 of ${esc((roster[x.origKey] || {}).name)}</option>` : ""}` + guests.map(g => `<option value="${g.key}" ${g.key === x.key ? "selected" : ""}>${esc(g.name)} (${esc(g.sub.split(" · ")[0])})</option>`).join("");
   const ok = hRows.filter(x => x.key).length;
-  $("hPreview").innerHTML = `<div style="font-size:.8rem;font-weight:700;margin-bottom:6px;"><span class="c-ok" style="color:var(--ok)">${ok} matched</span> · <span style="color:${hRows.length - ok ? "var(--bad)" : "var(--muted)"}">${hRows.length - ok} unmatched</span> — pick a guest for any that didn't match, then Save.</div>` +
-    hRows.slice().sort((a, b) => (a.key ? 1 : 0) - (b.key ? 1 : 0)).map(x => { const i = hRows.indexOf(x); return `<div class="h-row ${x.key ? "ok" : "bad"}"><div><b>${esc(x.name)}</b>${x.ambiguous ? `<div class="sub" style="font-size:.68rem;color:var(--warn)">${x.ambiguous.length} guests match — choose one</div>` : ""}</div><div class="mono">${esc(x.conf)}</div><select onchange="hRows[${i}].key=this.value">${opts(x.key)}</select></div>`; }).join("");
+  $("hPreview").innerHTML = `<div style="font-size:.8rem;font-weight:700;margin-bottom:6px;"><span class="c-ok" style="color:var(--ok)">${ok} matched</span> · <span style="color:${hRows.length - ok ? "var(--bad)" : "var(--muted)"}">${hRows.length - ok} unmatched</span> — for each unmatched row pick a guest, add them, or make them someone's +1, then Save.</div>` +
+    hRows.slice().sort((a, b) => (a.key ? 1 : 0) - (b.key ? 1 : 0)).map(x => { const i = hRows.indexOf(x); return `<div class="h-row ${x.key ? "ok" : "bad"}"><div><b>${esc(x.name)}</b>${x.updated ? `<div class="sub" style="font-size:.68rem;">was ${esc(x.orig)}</div>` : ""}${x.email ? `<div class="sub" style="font-size:.68rem;">${esc(x.email)}</div>` : ""}${x.ambiguous ? `<div class="sub" style="font-size:.68rem;color:var(--warn)">${x.ambiguous.length} guests match — choose one</div>` : ""}</div><div class="mono">${esc(x.conf)}</div><select onchange="hRows[${i}].key=this.value">${opts(x)}</select></div>`; }).join("");
 }
 window.saveHotel = () => {
   const h = Object.assign({}, state.hotel || {}, { name: $("hName").value.trim(), phone: $("hPhone").value.trim(), address: $("hAddr").value.trim(), note: $("hNote").value.trim() });
-  let n = 0;
-  if (hRows) { const conf = {}; hRows.forEach(x => { if (x.key) { conf[x.key] = x.conf; n++; } }); h.conf = conf; h.uploadedAt = Date.now(); }
-  state.hotel = h; closeModal("hotelModal");
+  let n = 0, added = 0;
+  if (hRows) {
+    const conf = {}, email = Object.assign({}, h.email || {});
+    hRows.forEach(x => {
+      let key = x.key; if (!key) return;
+      if (key === "__new") { const id = "x_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); state.extras[id] = { id, name: personName(x.name), group: "extra", role: "Hotel list" + (x.orig && x.updated ? " · was " + x.orig : "") }; state.guests[id] = Object.assign({}, state.guests[id] || {}, { rsvp: "yes" }); key = id; added++; }
+      else if (key.startsWith("__plus:")) { const gk = key.slice(7); state.guests[gk] = Object.assign({}, gInfo(gk), { plusOne: true, plusOneName: personName(x.name) }); key = "p:" + gk; }
+      conf[key] = x.conf; if (x.email) email[key] = x.email; n++;
+    });
+    h.conf = conf; h.email = email; h.uploadedAt = Date.now();
+  }
+  state.hotel = h; closeModal("hotelModal"); if (added) buildRoster();
   save(hRows ? "Hotel list uploaded: " + n + " confirmation" + (n === 1 ? "" : "s") : "Hotel details updated"); render();
   if (hRows) toast(n + " hotel confirmation" + (n === 1 ? "" : "s") + " saved");
 };
-window.showConf = key => {
-  const g = roster[key]; if (!g) return; const h = state.hotel || {}; const c = hotelConf(key);
+window.showConf = (key, plus) => {
+  const g = roster[key]; if (!g) return; const h = state.hotel || {}; const ck = plus ? "p:" + key : key; const c = hotelConf(ck); const em = (h.email || {})[ck];
   const addr = h.address ? `<div class="ha"><a href="https://maps.google.com/?q=${encodeURIComponent((h.name ? h.name + ", " : "") + h.address)}" target="_blank" rel="noopener">${esc(h.address)}</a></div>` : "";
-  $("confBody").innerHTML = `<div class="cn">🏨 Hotel confirmation for</div><div style="font-size:1.4rem;font-weight:800;">${esc(g.name)}</div><div class="cnum">${esc(c)}</div><div class="sub">tap the number to select it</div>
+  $("confBody").innerHTML = `<div class="cn">🏨 Hotel confirmation for</div><div style="font-size:1.4rem;font-weight:800;">${esc(plus ? plusName(key) : g.name)}</div><div class="cnum">${esc(c)}</div><div class="sub">tap the number to select it${em ? " · " + esc(em) : ""}</div>
     ${h.name ? `<div class="hn">${esc(h.name)}</div>` : ""}${addr}${h.phone ? `<div class="ha"><a href="tel:${esc(h.phone.replace(/\D/g, ""))}">${esc(h.phone)}</a></div>` : ""}${h.note ? `<div class="hnote">${esc(h.note)}</div>` : ""}
     <div class="acts"><button class="btn" onclick="navigator.clipboard&&navigator.clipboard.writeText('${esc(c)}').then(()=>toast('Copied'))">Copy number</button><button class="btn primary" onclick="closeModal('confModal')">Close</button></div>`;
   $("confModal").classList.add("active");
@@ -1170,8 +1224,9 @@ window.kPick = l => { kLetter = l; kSel = null; renderKiosk(); };
 window.kBack = () => { clearTimeout(kTimer); if (kSel) kSel = null; else kLetter = null; renderKiosk(); };
 window.kSelect = key => {
   kSel = key; const cols = checkCols(); const first = cols[0];
-  ["g:" + key].concat(hasPlus(key) ? ["p:" + key] : []).forEach(occ => { const c = Object.assign({}, state.checkin[occ] || {}); if (c[first] !== true) { c[first] = true; c["_t_" + first] = Date.now(); c._kiosk = true; state.checkin[occ] = c; } });
-  save("Kiosk check-in — " + roster[key].name, { silent: true, noUndo: true }); renderKiosk();
+  const fields = [];
+  ["g:" + key].concat(hasPlus(key) ? ["p:" + key] : []).forEach(occ => { const c = Object.assign({}, state.checkin[occ] || {}); if (c[first] !== true) { c[first] = true; c["_t_" + first] = Date.now(); c._kiosk = true; state.checkin[occ] = c; fields.push([["checkin", occ, first], true], [["checkin", occ, "_t_" + first], c["_t_" + first]], [["checkin", occ, "_kiosk"], true]); } });
+  if (fields.length) patch(fields, "Kiosk check-in — " + roster[key].name); renderKiosk();
   clearTimeout(kTimer); kTimer = setTimeout(() => { kSel = null; kLetter = null; renderKiosk(); }, 25000);
 };
 function renderKiosk() {
@@ -1199,32 +1254,128 @@ function renderKiosk() {
 }
 window.addEventListener("online", () => $("offline").classList.remove("show")); window.addEventListener("offline", () => $("offline").classList.add("show"));
 
-/* ---- check-in ---- */
-let checkFilter = "all";
+/* ---- check-in ----
+   Built for the door: one big Arrive button per person, instant search, +1 and walk-ins added on the spot.
+   Every tap writes only its own field (see patch()), so several devices can check people in at once. */
+let checkFilter = "all", ckIndex = null, ckRaf = null;
 function checkCols() { return (state.settings.checkCols && state.settings.checkCols.length) ? state.settings.checkCols : DEFAULT_COLS; }
 window.setCheckFilter = f => { checkFilter = f; document.querySelectorAll("#cfSeg button").forEach(b => b.classList.toggle("on", b.dataset.f === f)); renderCheckin(); };
+function ckState(v) { return v === true ? "on" : v === "no" ? "no" : ""; }
+function isWalkin(key) { const x = state.extras[key]; return !!(x && x.walkin); }
+function fmtT(ts) { return ts ? new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""; }
 // Each tap cycles: blank → ✓ (green) → ✗ (red) → blank
 window.toggleCheck = (occ, col) => {
-  const c = Object.assign({}, state.checkin[occ] || {}); const cur = c[col];
-  if (cur === true) { c[col] = "no"; c["_t_" + col] = Date.now(); } else if (cur === "no") { delete c[col]; delete c["_t_" + col]; } else { c[col] = true; c["_t_" + col] = Date.now(); }
+  const c = Object.assign({}, state.checkin[occ] || {}); const cur = c[col]; let v, t;
+  if (cur === true) { v = "no"; t = Date.now(); } else if (cur === "no") { v = undefined; t = undefined; } else { v = true; t = Date.now(); }
+  if (v === undefined) { delete c[col]; delete c["_t_" + col]; } else { c[col] = v; c["_t_" + col] = t; }
   state.checkin[occ] = c; const o = occInfo(occ);
-  save((c[col] === true ? "✓ " : c[col] === "no" ? "✗ " : "cleared ") + col + " — " + (o ? o.name : occ), { silent: true }); renderCheckin();
+  patch([[["checkin", occ, col], v], [["checkin", occ, "_t_" + col], t]], (v === true ? "✓ " : v === "no" ? "✗ " : "cleared ") + col + " — " + (o ? o.name : occ));
+  renderCheckin(); ckRefocus();
 };
-function ckState(v) { return v === true ? "on" : v === "no" ? "no" : ""; }
+// +1 added at the door: updates the guest list too
+window.ckAddPlus = key => {
+  state.guests[key] = Object.assign({}, gInfo(key), { plusOne: true });
+  patch([[["guests", key, "plusOne"], true]], "+1 added at check-in — " + (roster[key] || {}).name);
+  renderCheckin(); renderGuests(); renderStrip();
+  setTimeout(() => { const i = document.querySelector(`.p1name[data-key="${key}"]`); if (i) i.focus(); }, 30);
+};
+window.ckRemovePlus = key => {
+  if (!confirm("Remove the +1 for " + (roster[key] || {}).name + "?")) return;
+  state.guests[key] = Object.assign({}, gInfo(key), { plusOne: false }); unseat("p:" + key);
+  patch([[["guests", key, "plusOne"], false]], "+1 removed — " + (roster[key] || {}).name);
+  render();
+};
+window.ckPlusName = (key, v) => { v = v.trim(); if ((gInfo(key).plusOneName || "") === v) return; state.guests[key] = Object.assign({}, gInfo(key), { plusOneName: v }); patch([[["guests", key, "plusOneName"], v]], "+1 name — " + (roster[key] || {}).name + ": " + v); renderGuests(); };
+// Walk-ins
+window.openWalkin = () => { $("walkinBox").style.display = "flex"; $("wName").value = ($("cq").value || "").trim(); $("wRole").value = ""; $("wPlus").checked = false; setTimeout(() => $("wName").focus(), 30); };
+window.closeWalkin = () => { $("walkinBox").style.display = "none"; };
+window.saveWalkin = () => {
+  const name = $("wName").value.trim(); if (!name) { $("wName").focus(); return; }
+  const dup = Object.values(roster).find(g => samePerson(g.name, name) && !hidden(g.key));
+  if (dup && !confirm(name + " looks like " + dup.name + " who is already on the list. Add anyway as a separate walk-in?")) { ckClear(); $("cq").value = dup.name; ckSearch(); closeWalkin(); return; }
+  const id = "x_" + Date.now().toString(36), col = checkCols()[0], now = Date.now();
+  const x = { id, name: personName(name), group: "extra", role: ($("wRole").value.trim() || "Walk-in") + " · walk-in", walkin: true, addedAt: now };
+  state.extras[id] = x; state.guests[id] = { rsvp: "yes", plusOne: $("wPlus").checked, walkin: true };
+  state.checkin["g:" + id] = { [col]: true, ["_t_" + col]: now };
+  const fields = [[["extras", id], x], [["guests", id], state.guests[id]], [["checkin", "g:" + id], state.checkin["g:" + id]]];
+  if ($("wPlus").checked) { state.checkin["p:" + id] = { [col]: true, ["_t_" + col]: now }; fields.push([["checkin", "p:" + id], state.checkin["p:" + id]]); }
+  patch(fields, "Walk-in added & arrived — " + x.name);
+  buildRoster(); closeWalkin(); ckClear(); render(); toast(x.name + " added as a walk-in and marked arrived");
+};
+// Search: index built once per roster/table change, filtered per keystroke
+function ckBuildIndex() {
+  const cols = checkCols();
+  ckIndex = occupantsToSeat().map(occInfo).filter(Boolean).map(o => { const t = tableOfOcc(o.occ); const g = roster[o.key];
+    return { o, t, text: (o.name + " " + (o.plus ? g.name : "") + " " + o.sub + " " + (t ? t.name : "") + " " + (hotelConf(o.plus ? "p:" + o.key : o.key) || "")).toLowerCase(), sortName: (o.plus ? g.name : o.name).toLowerCase(), last: kLast(o.plus ? g.name : o.name).toLowerCase() }; });
+  ckIndex.sort((a, b) => a.last.localeCompare(b.last) || a.sortName.localeCompare(b.sortName) || (a.o.plus ? 1 : -1));
+}
+window.ckSearch = () => { $("cqClr").style.display = $("cq").value ? "flex" : "none"; if (ckRaf) cancelAnimationFrame(ckRaf); ckRaf = requestAnimationFrame(renderCheckin); };
+window.ckClear = () => { $("cq").value = ""; $("cqClr").style.display = "none"; renderCheckin(); };
+window.ckKey = e => {
+  if (e.key === "Escape") { ckClear(); return; }
+  if (e.key === "Enter") { const rows = document.querySelectorAll("#checkList .ck-row:not(.plus)"); if (rows.length === 1) { e.preventDefault(); const occ = rows[0].dataset.occ; toggleCheck(occ, checkCols()[0]); } }
+};
+function ckRefocus() { if (!matchMedia("(pointer: coarse)").matches) { const i = $("cq"); if (document.activeElement !== i) i.focus({ preventScroll: true }); } }
 function renderCheckin() {
-  const cols = checkCols(); const q = ($("cq").value || "").trim().toLowerCase();
-  const all = occupantsToSeat().map(occInfo).filter(Boolean);
-  const arrived = o => (state.checkin[o.occ] || {})[cols[0]] === true;
-  let list = all.filter(o => checkFilter === "all" || (checkFilter === "done") === arrived(o));
-  if (q) list = list.filter(o => (o.name + " " + o.sub).toLowerCase().includes(q));
-  list.sort((a, b) => { const an = a.plus ? roster[a.key].name : a.name, bn = b.plus ? roster[b.key].name : b.name; return an.localeCompare(bn) || (a.plus ? 1 : -1); });   // +1 right under their guest
-  $("ckProg").innerHTML = cols.map(c => { const n = all.filter(o => (state.checkin[o.occ] || {})[c] === true).length, nx = all.filter(o => (state.checkin[o.occ] || {})[c] === "no").length; return `<div class="cp"><div class="l">${esc(c)}</div><div class="v">${n} <span style="font-weight:500;font-size:.75rem;color:var(--muted)">/ ${all.length}${nx ? ` · <span style="color:var(--bad)">${nx} ✗</span>` : ""}</span></div><div class="bar"><i style="width:${all.length ? n / all.length * 100 : 0}%"></i></div></div>`; }).join("");
-  let h = `<div class="ck-head" style="--cols:${cols.length}"><div>Guest</div>${cols.map(c => `<div>${esc(c)}</div>`).join("")}</div>`;
-  list.forEach(o => { const ck = state.checkin[o.occ] || {}; const t = tableOfOcc(o.occ);
-    h += `<div class="ck-row ${arrived(o) ? "done" : ""} ${o.plus ? "plus" : ""}" style="--cols:${cols.length}"><div><div class="nm">${o.plus ? "↳ " : ""}${esc(o.name)}${!o.plus && hotelConf(o.key) ? ` <span class="hotel-chip" onclick="showConf('${o.key}')">🏨 ${esc(hotelConf(o.key))}</span>` : ""}</div><div class="sub">${esc(o.sub)}${t ? " · " + esc(t.name) : ""}</div></div>${cols.map(c => `<div class="ck"><button class="${ckState(ck[c])}" onclick="toggleCheck('${o.occ}','${esc(c)}')" title="${ck[c] ? new Date(ck["_t_" + c] || 0).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : ""}">${ck[c] === true ? "✓" : ck[c] === "no" ? "✗" : ""}</button></div>`).join("")}</div>`; });
-  if (!list.length) h += `<div style="padding:16px;text-align:center;color:var(--muted);font-size:.85rem;">No guests match.</div>`;
+  const cols = checkCols(), first = cols[0]; const q = ($("cq").value || "").trim().toLowerCase(); const words = q.split(/\s+/).filter(Boolean);
+  if (!ckIndex) ckBuildIndex();
+  const all = ckIndex;
+  const st = o => (state.checkin[o.occ] || {})[first];
+  let list = all.filter(x => checkFilter === "all" || (checkFilter === "done" ? st(x.o) === true : checkFilter === "pending" ? st(x.o) !== true : isWalkin(x.o.key)));
+  if (words.length) list = list.filter(x => words.every(w => x.text.includes(w)));
+  // progress tiles
+  const heads = all.length;
+  $("ckProg").innerHTML = cols.map((c, i) => { const n = all.filter(x => (state.checkin[x.o.occ] || {})[c] === true).length, nx = all.filter(x => (state.checkin[x.o.occ] || {})[c] === "no").length; return `<div class="cp"><div class="l">${esc(c)}${i === 0 && !/arriv/i.test(c) ? " (= arrived)" : ""}</div><div class="v">${n} <span style="font-weight:500;font-size:.75rem;color:var(--muted)">/ ${heads}${nx ? ` · <span style="color:var(--bad)">${nx} ✗</span>` : ""}</span></div><div class="bar"><i style="width:${heads ? n / heads * 100 : 0}%"></i></div></div>`; }).join("") +
+    `<div class="cp"><div class="l">Walk-ins</div><div class="v">${all.filter(x => !x.o.plus && isWalkin(x.o.key)).length}</div><div class="bar"></div></div>`;
+  let h = "";
+  const single = words.length && list.filter(x => !x.o.plus).length === 1;
+  list.forEach(x => { const o = x.o, ck = state.checkin[o.occ] || {}, a = ck[first]; const g = roster[o.key]; const conf = hotelConf(o.plus ? "p:" + o.key : o.key); const walk = isWalkin(o.key);
+    h += `<div class="ck-row ${a === true ? "done" : a === "no" ? "noshow" : ""} ${o.plus ? "plus" : ""} ${single && !o.plus ? "ck-hit" : ""}" data-occ="${o.occ}">
+      <button class="arr ${ckState(a)}" onclick="toggleCheck('${o.occ}','${esc(first)}')">${a === true ? `✓ Arrived<small>${fmtT(ck["_t_" + first])}</small>` : a === "no" ? `✗ No-show<small>tap to clear</small>` : `Arrive`}</button>
+      <div><div class="nm">${o.plus ? "↳ " : ""}${esc(o.name)}</div><div class="sub">${x.t ? `<span class="tbl">${esc(x.t.name)}</span>` : `<span class="pill na">no seat</span>`}<span>${esc(o.sub)}</span>${conf ? `<span class="hotel-chip" onclick="showConf('${o.key}'${o.plus ? ",true" : ""})">🏨 ${esc(conf)}</span>` : ""}${walk ? `<span class="pill walk">walk-in</span><span class="pill noinv">not invited</span>` : rsvp(o.key) === "no" ? `<span class="pill noinv">had declined</span>` : rsvp(o.key) === "invited" ? `<span class="pill na">no RSVP</span>` : ""}</div></div>
+      <div class="cks">${cols.slice(1).map(c => `<div class="ck"><button class="${ckState(ck[c])}" onclick="toggleCheck('${o.occ}','${esc(c)}')" title="${esc(c)}${ck["_t_" + c] ? " · " + fmtT(ck["_t_" + c]) : ""}">${ck[c] === true ? "✓" : ck[c] === "no" ? "✗" : ""}</button><label>${esc(c)}</label></div>`).join("")}</div>
+      <div class="ck-acts">${o.plus ? `<input class="p1name" data-key="${o.key}" placeholder="+1's name" value="${esc(gInfo(o.key).plusOneName || "")}" onchange="ckPlusName('${o.key}', this.value)" onkeydown="if(event.key==='Enter')this.blur()"><button class="btn xs" title="Remove +1" onclick="ckRemovePlus('${o.key}')">×</button>` : hasPlus(o.key) ? "" : `<button class="btn" onclick="ckAddPlus('${o.key}')" title="They brought a guest">+1</button>`}</div>
+    </div>`; });
+  if (!list.length) h = `<div class="ck-empty">${words.length ? `No one matches "<b>${esc($("cq").value)}</b>".<br><button class="btn primary" style="margin-top:10px" onclick="openWalkin()">➕ Add as walk-in</button>` : "No guests match this filter."}</div>`;
   $("checkList").innerHTML = h;
 }
+/* ---- exports (.xlsx) ---- */
+function xlsxOut(sheets, filename) {
+  if (typeof XLSX === "undefined") { alert("The Excel library didn't load — check your connection and reload."); return; }
+  const wb = XLSX.utils.book_new();
+  sheets.forEach(([name, rows]) => { const ws = XLSX.utils.json_to_sheet(rows); const keys = rows.length ? Object.keys(rows[0]) : []; ws["!cols"] = keys.map(k => ({ wch: Math.min(40, Math.max(k.length, ...rows.map(r => String(r[k] ?? "").length)) + 2) })); XLSX.utils.book_append_sheet(wb, ws, name.slice(0, 31)); });
+  XLSX.writeFile(wb, filename);
+}
+function groupLabel(g) { return (GROUPS[g] || {}).label || g; }
+window.exportGuests = () => {
+  const rows = Object.values(roster).filter(g => !hidden(g.key)).sort((a, b) => Object.keys(GROUPS).indexOf(a.group) - Object.keys(GROUPS).indexOf(b.group) || a.name.localeCompare(b.name)).map(g => { const t = tableOfOcc("g:" + g.key), i = gInfo(g.key); const h = state.hotel || {};
+    return { "Name": g.name, "Group": groupLabel(g.group), "Role / store": g.sub, "RSVP": rsvp(g.key) === "invited" ? "No reply" : rsvp(g.key) === "yes" ? "Yes" : "No", "+1": hasPlus(g.key) ? "Yes" : "", "+1 name": hasPlus(g.key) ? (i.plusOneName || "") : "", "Table": t ? t.name : "", "+1 table": hasPlus(g.key) && tableOfOcc("p:" + g.key) ? tableOfOcc("p:" + g.key).name : "", "Locked table": lockOf(g.key) ? (state.tables.find(x => x.id === lockOf(g.key)) || {}).name : "", "Hotel conf #": hotelConf(g.key), "+1 hotel conf #": hotelConf("p:" + g.key), "Email": (h.email || {})[g.key] || g.email || "", "Phone": g.phone ? fmtPhone(g.phone) : "", "Needs invite": i.needsInvite ? "Yes" : "", "Note": i.note || "", "Source": g.extra ? (isWalkin(g.key) ? "Walk-in" : "Added by hand") : "FindMi" }; });
+  xlsxOut([["Guests", rows]], "PartyMi_guest_list_" + new Date().toISOString().slice(0, 10) + ".xlsx");
+};
+window.exportCheckin = () => {
+  const cols = checkCols(), first = cols[0]; const h = state.hotel || {};
+  // everyone on the list (hidden excluded) + their +1s, whether or not they were expected
+  const rows = []; const yes = v => v === true ? "Yes" : v === "no" ? "No (✗)" : "";
+  Object.values(roster).filter(g => !hidden(g.key)).sort((a, b) => kLast(a.name).localeCompare(kLast(b.name)) || a.name.localeCompare(b.name)).forEach(g => {
+    const walk = isWalkin(g.key);
+    ["g:" + g.key].concat(hasPlus(g.key) ? ["p:" + g.key] : []).forEach(occ => { const o = occInfo(occ), ck = state.checkin[occ] || {}, t = tableOfOcc(occ); const arrived = ck[first] === true;
+      const r = { "Name": o.name, "Type": o.plus ? "+1 of " + g.name : walk ? "Walk-in" : "Guest", "Group": groupLabel(g.group), "Role / store": g.sub, "Table": t ? t.name : "", "Invited": walk ? "No — walk-in" : "Yes", "RSVP": walk ? "—" : rsvp(g.key) === "invited" ? "No reply" : rsvp(g.key) === "yes" ? "Yes" : "No", "Arrived": yes(ck[first]), "Arrived at": arrived ? fmtT(ck["_t_" + first]) : "", "Outcome": walk ? "Showed, not invited" : arrived ? (rsvp(g.key) === "no" ? "Showed after declining" : "Invited & showed") : (rsvp(g.key) === "no" ? "Declined, didn't show" : "Invited, no-show"), "Checked in via": ck._kiosk ? "Kiosk" : arrived ? "Desk" : "" };
+      cols.slice(1).forEach(c => { r[c] = yes(ck[c]); });
+      r["Hotel conf #"] = hotelConf(o.plus ? "p:" + g.key : g.key); r["Email"] = (h.email || {})[o.plus ? "p:" + g.key : g.key] || (o.plus ? "" : g.email || ""); r["Phone"] = o.plus ? "" : (g.phone ? fmtPhone(g.phone) : "");
+      rows.push(r); });
+  });
+  const n = f => rows.filter(f).length;
+  const summary = [
+    { "Measure": "Invited & showed", "Count": n(r => r.Outcome === "Invited & showed") },
+    { "Measure": "Invited, no-show (RSVP'd yes or no reply)", "Count": n(r => r.Outcome === "Invited, no-show") },
+    { "Measure": "Declined, didn't show", "Count": n(r => r.Outcome === "Declined, didn't show") },
+    { "Measure": "Showed after declining", "Count": n(r => r.Outcome === "Showed after declining") },
+    { "Measure": "Walk-ins (showed, not invited)", "Count": n(r => r.Outcome === "Showed, not invited") },
+    { "Measure": "Total heads arrived", "Count": n(r => r.Arrived === "Yes") },
+    { "Measure": "Total on list (guests + +1s)", "Count": rows.length }
+  ].concat(cols.slice(1).map(c => ({ "Measure": c + " handed out", "Count": n(r => r[c] === "Yes") })));
+  xlsxOut([["Summary", summary], ["Check-in", rows], ["No-shows", rows.filter(r => r.Outcome === "Invited, no-show")], ["Walk-ins", rows.filter(r => r.Outcome === "Showed, not invited")]], "PartyMi_checkin_" + new Date().toISOString().slice(0, 10) + ".xlsx");
+};
 window.openCheckCols = () => { $("colsText").value = checkCols().join("\n"); $("colsModal").classList.add("active"); };
 window.saveCheckCols = () => { const cols = $("colsText").value.split("\n").map(x => x.trim()).filter(Boolean); if (!cols.length) { toast("Add at least one column"); return; } state.settings.checkCols = cols; closeModal("colsModal"); save("Check-in columns: " + cols.join(", ")); render(); };
 
