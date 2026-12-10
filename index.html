@@ -446,7 +446,7 @@
     <div id="checkList"></div>
   </section>
 </main>
-<footer>DPM PartyMi · v3.1 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
+<footer>DPM PartyMi · v3.1.1 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
 
 <!-- Extra guest modal -->
 <div class="backdrop" id="extraModal"><div class="modal">
@@ -1606,8 +1606,9 @@ window.ckKey = e => {
   if (e.key === "Enter") { if (ckSingle) { e.preventDefault(); toggleCheck(ckSingle.o.occ, checkCols()[0]); } }
 };
 function ckRefocus(force) { const coarse = matchMedia("(pointer: coarse)").matches; if (!coarse || force) { const i = $("cq"); if (document.activeElement !== i) i.focus({ preventScroll: true }); } }
-// After a guest is marked arrived from a search, clear the search so the desk just types the next name.
-function ckAfterArrive(occ, v) { if (v !== true) return; if (($("cq").value || "").trim() || ckLetter) { ckLetter = null; $("cq").value = ""; $("cqClr").style.display = "none"; renderCheckin(); toast("✓ " + ((occInfo(occ) || {}).name || "") + " arrived — ready for the next guest"); } }
+// The search and filters never change on their own: the desk keeps the matches on screen while it ticks
+// whatever else is needed (badge, goodie bag, +1…) and clears the search itself when it's ready for the next guest.
+function ckAfterArrive(occ, v) { if (v === true) toast("✓ " + ((occInfo(occ) || {}).name || "") + " arrived"); }
 let ckLetter = null;
 window.ckPickLetter = l => { ckLetter = ckLetter === l ? null : l; $("cq").value = ""; $("cqClr").style.display = "none"; renderCheckin(); };
 function renderLetters() {
