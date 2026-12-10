@@ -124,6 +124,16 @@
   .lock-row .sub { font-size: .7rem; color: var(--muted); } .lock-row input { padding: 4px 6px; text-align: center; }
   #toTop { position: fixed; right: 16px; bottom: 18px; z-index: 300; width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--navy); color: #fff; font-size: 1.2rem; box-shadow: var(--shadow-md); display: none; align-items: center; justify-content: center; }
   #toTop.show { display: flex; }
+  /* ---- compare ---- */
+  .cmp-sect { margin-top: 12px; } .cmp-sect h4 { font-size: .68rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
+  .cmp-sect h4 .n { background: var(--tint-2); color: var(--navy); border-radius: 999px; padding: 1px 8px; font-size: .66rem; } .cmp-sect h4 .all { margin-left: auto; font-weight: 600; text-transform: none; letter-spacing: 0; cursor: pointer; color: var(--navy); }
+  .cmp { display: grid; grid-template-columns: 22px minmax(140px, 1fr) 110px 1fr 1fr; gap: 6px 10px; align-items: center; padding: 5px 8px; border-bottom: 1px solid var(--line); font-size: .78rem; }
+  .cmp.hd { font-size: .62rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); background: var(--surface-2); }
+  .cmp input[type=checkbox] { width: 16px; height: 16px; accent-color: var(--navy); }
+  .cmp .f { font-weight: 700; color: var(--ink-2); } .cmp .sv { color: var(--ok); font-weight: 700; } .cmp .av { color: var(--muted); }
+  .cmp.simple { grid-template-columns: 22px 1fr; }
+  .pill.award { background: #fef3c7; color: #92400e; }
+  @media (max-width: 700px) { .cmp { grid-template-columns: 22px 1fr; } .cmp .f, .cmp .sv, .cmp .av { grid-column: 2; } }
   /* ---- hotel ---- */
   .hotel-chip { display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 800; letter-spacing: .04em; padding: 2px 8px; border-radius: 999px; background: #fdf4ff; color: #86198f; border: 1px solid #f0abfc; cursor: pointer; font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
   .hotel-chip:hover { background: #fae8ff; }
@@ -351,6 +361,7 @@
       <button class="btn" onclick="bulkPlusOne(true)">+1 for everyone</button>
       <button class="btn" onclick="bulkPlusOne(false)">Clear all +1s</button>
       <button class="btn" onclick="openHotelImport()">🏨 Hotel list</button>
+      <button class="btn" onclick="openCompare()">📋 Compare sheet</button>
       <button class="btn primary" onclick="openExtra(null)">+ Add guest</button>
     </div>
     <div id="guestList"></div>
@@ -416,7 +427,7 @@
     <div id="checkList"></div>
   </section>
 </main>
-<footer>DPM PartyMi · v2.5 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
+<footer>DPM PartyMi · v2.6 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
 
 <!-- Extra guest modal -->
 <div class="backdrop" id="extraModal"><div class="modal">
@@ -483,6 +494,17 @@
     </div>
   </div>
   <div class="mf"><button class="btn danger" onclick="deleteFixture()" style="margin-right:auto;">Delete</button><button class="btn" onclick="closeModal('fixModal')">Cancel</button><button class="btn primary" onclick="saveFixture()">Save</button></div>
+</div></div>
+
+<!-- Compare-with-spreadsheet modal -->
+<div class="backdrop" id="cmpModal"><div class="modal" style="max-width:900px;">
+  <div class="mh"><h3>Compare with the master spreadsheet</h3><button class="x" onclick="closeModal('cmpModal')">×</button></div>
+  <div class="mb">
+    <p style="font-size:.76rem;color:var(--muted);margin-bottom:8px;">Drop the master guest list (.xlsx/.csv). It reads <b>Name, Location, Position, Email, RSVP Status, RSVP Number in Party, Award Recipient, Hotel Room RSVP, Hotel Room Guests, Hotel Room Confirmation #</b> and compares each person with the app. Nothing changes until you tick rows and press Apply.</p>
+    <div class="drop" id="cDrop" style="border:2px dashed var(--line-2);border-radius:10px;padding:16px;text-align:center;color:var(--muted);background:var(--surface-2);cursor:pointer;"><div style="font-weight:700;">📋 Drop the spreadsheet here, or click to choose</div><div style="font-size:.72rem;" id="cFile">No file selected</div><input type="file" id="cInput" accept=".xlsx,.xls,.csv" style="display:none;"></div>
+    <div id="cBody" style="margin-top:10px;"></div>
+  </div>
+  <div class="mf"><span id="cMeta" style="margin-right:auto;font-size:.72rem;color:var(--muted);align-self:center;"></span><button class="btn" onclick="closeModal('cmpModal')">Close</button><button class="btn primary" id="cApply" onclick="applyCompare()" disabled>Apply ticked</button></div>
 </div></div>
 
 <!-- Hotel import modal -->
@@ -610,6 +632,8 @@ function samePerson(a, b) {
   if (sh[sh.length - 1] !== lg[lg.length - 1]) return false;
   return sh.every(t => t.length === 1 ? lg.some(u => u[0] === t) : lg.includes(t));
 }
+// Match a typed name to guests; tries "First Last" and, if nothing matches, "Last First"
+function guestHits(name, guests) { let hits = guests.filter(g => samePerson(g.name, name)); if (!hits.length) { const p = String(name || "").trim().split(/\s+/); if (p.length >= 2) { const rev = p.slice(1).join(" ") + " " + p[0]; hits = guests.filter(g => samePerson(g.name, rev)); } } return hits; }
 function gmKey(name) { return "gm_" + normName(personName(name)).replace(/ /g, "_"); }
 function shortName(n) { const p = String(n || "").trim().split(/\s+/); return p.length > 1 ? p[0] + " " + p[p.length - 1][0] + "." : p[0] || ""; }
 function digits(v) { return String(v || "").replace(/\D/g, "").replace(/^0+/, ""); }
@@ -813,7 +837,7 @@ function renderGuests() {
     rows.forEach(g => {
       const r = rsvp(g.key), p = hasPlus(g.key), tb = tableOfOcc("g:" + g.key);
       h += `<div class="row ${r === "no" ? "off" : ""}">
-        <div><div class="nm">${esc(g.name)}${hotelConf(g.key) ? ` <span class="hotel-chip" title="Hotel confirmation — tap to enlarge" onclick="showConf('${g.key}')">🏨 ${esc(hotelConf(g.key))}</span>` : ""}${gInfo(g.key).needsInvite ? ` <span class="pill invite" title="New since last sync — click when you've sent the invite" onclick="markInvited('${g.key}')">NEW · needs invite ✓</span>` : ""}${g.extra ? ` <button class="btn xs" onclick="openExtra('${g.key}')">✎</button>` : ""}</div><div class="sub">${esc(g.sub)}</div></div>
+        <div><div class="nm">${esc(g.name)}${hotelConf(g.key) ? ` <span class="hotel-chip" title="Hotel confirmation — tap to enlarge" onclick="showConf('${g.key}')">🏨 ${esc(hotelConf(g.key))}</span>` : ""}${gInfo(g.key).award ? ` <span class="pill award" title="Award recipient">🏆 Award</span>` : ""}${gInfo(g.key).needsInvite ? ` <span class="pill invite" title="New since last sync — click when you've sent the invite" onclick="markInvited('${g.key}')">NEW · needs invite ✓</span>` : ""}${g.extra ? ` <button class="btn xs" onclick="openExtra('${g.key}')">✎</button>` : ""}</div><div class="sub">${esc(g.sub)}</div></div>
         <div class="seg rsvp"><button class="${r === "invited" ? "on" : ""}" onclick="setRsvp('${g.key}','invited')">?</button><button class="${r === "yes" ? "on yes" : ""}" onclick="setRsvp('${g.key}','yes')">Yes</button><button class="${r === "no" ? "on no" : ""}" onclick="setRsvp('${g.key}','no')">No</button></div>
         <label class="tog p1"><input type="checkbox" ${p ? "checked" : ""} onchange="setPlus('${g.key}', this.checked)"> +1</label>
         <div class="p1n" style="display:flex;gap:4px;align-items:center;"><input placeholder="+1 name" value="${esc(gInfo(g.key).plusOneName || "")}" ${p ? "" : "disabled"} onchange="setField('${g.key}','plusOneName',this.value)">${p && hotelConf("p:" + g.key) ? `<span class="hotel-chip" onclick="showConf('${g.key}',true)">🏨</span>` : ""}</div>
@@ -1118,6 +1142,102 @@ function renderLocks() {
   $("lockRows").innerHTML = list.map(g => { const cur = lockOf(g.key); const t = cur && state.tables.find(x => x.id === cur); return `<div class="lock-row"><div><b>${cur ? "🔒 " : ""}${esc(g.name)}</b>${hasPlus(g.key) ? " <span class=\"sub\">+1</span>" : ""}<div class="sub">${esc(g.sub)}</div></div><input placeholder="#" value="${t ? esc(String(t.name).replace(/\D/g, "") || t.name) : ""}" onchange="setLockByNumber('${g.key}', this.value)" onkeydown="if(event.key==='Enter'){this.blur();}"><select class="lock-sel ${cur ? "on" : ""}" onchange="setLock('${g.key}', this.value)">${lockOptions(g.key)}</select></div>`; }).join("") || `<div style="padding:12px;color:var(--muted);text-align:center;">No one matches.</div>`;
 }
 
+/* ---- compare with the master spreadsheet ---- */
+let cmpPlan = null;
+window.openCompare = () => { cmpPlan = null; $("cFile").textContent = "No file selected"; $("cBody").innerHTML = ""; $("cMeta").textContent = ""; $("cApply").disabled = true; $("cmpModal").classList.add("active"); };
+(function wireCmpDrop() {
+  const z = $("cDrop"), i = $("cInput");
+  z.addEventListener("click", () => i.click());
+  z.addEventListener("dragover", e => { e.preventDefault(); z.style.borderColor = "#251d7f"; }); z.addEventListener("dragleave", () => z.style.borderColor = "");
+  z.addEventListener("drop", e => { e.preventDefault(); z.style.borderColor = ""; if (e.dataTransfer.files[0]) readCmpFile(e.dataTransfer.files[0]); });
+  i.addEventListener("change", () => { if (i.files[0]) readCmpFile(i.files[0]); i.value = ""; });
+})();
+function readCmpFile(file) {
+  $("cFile").textContent = file.name;
+  if (typeof XLSX === "undefined") { $("cBody").innerHTML = `<div class="err">The Excel reader didn't load — reload the page and try again.</div>`; return; }
+  const rd = new FileReader();
+  rd.onload = ev => { try { const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" }); const ws = wb.Sheets[wb.SheetNames.find(n => /guest/i.test(n)) || wb.SheetNames[0]]; compareSheet(XLSX.utils.sheet_to_json(ws, { defval: "" })); } catch (err) { $("cBody").innerHTML = `<div class="err">Couldn't read that file: ${esc(err.message)}</div>`; } };
+  rd.readAsArrayBuffer(file);
+}
+// "Al and Armaan Dossani" → ["Al Dossani", "Armaan Dossani"]
+function splitNames(n) {
+  n = String(n || "").trim(); const m = n.match(/^(.+?)\s+(?:and|&)\s+(.+)$/i); if (!m) return [n];
+  const right = m[2].trim(), left = m[1].trim(); const rp = right.split(/\s+/);
+  return [left.split(/\s+/).length === 1 && rp.length > 1 ? left + " " + rp.slice(1).join(" ") : left, right];
+}
+function mapRsvp(v) { v = String(v || "").trim().toLowerCase(); if (v === "yes" || v === "y") return "yes"; if (v === "no" || v === "n" || v === "declined") return "no"; return "invited"; }
+const RSVP_LABEL = { yes: "Yes", no: "No", invited: "No reply" };
+window.compareSheet = rows => {
+  const pick = (row, re, not) => { for (const k of Object.keys(row)) if (re.test(k) && !(not && not.test(k))) return row[k]; return ""; };
+  const str = v => String(v == null ? "" : v).trim();
+  const guests = Object.values(roster).filter(g => !hidden(g.key));
+  const seen = new Set(); const notInApp = [], diffs = [], info = [];
+  rows.forEach(row => {
+    const rawName = str(pick(row, /^name/i)); if (!rawName) return;
+    const names = splitNames(rawName); const party = Number(pick(row, /number in party|party|count/i)) || 0;
+    const sheet = { location: str(pick(row, /location|store/i)), position: str(pick(row, /position|title/i)), email: str(pick(row, /mail/i)), rsvp: mapRsvp(pick(row, /rsvp status|^rsvp$/i, /hotel/i)), rsvpRaw: str(pick(row, /rsvp status|^rsvp$/i, /hotel/i)) || "blank", party, award: /^y/i.test(str(pick(row, /award/i))), hotelRsvp: str(pick(row, /hotel room rsvp/i)), hotelGuests: str(pick(row, /hotel room guests/i)), conf: str(pick(row, /confirmation/i)).toUpperCase() };
+    names.forEach((name, idx) => {
+      const hits = guestHits(name, guests);
+      const g = hits.length === 1 ? hits[0] : hits.find(h => h.group === "gm") || hits[0];
+      if (!g) { notInApp.push({ name, sheet, rawName }); return; }
+      seen.add(g.key); const i = gInfo(g.key); const d = [];
+      // one spreadsheet row for two people: the party count covers both, so a +1 isn't implied for either
+      const wantPlus = names.length === 1 && party >= 2;
+      if (sheet.rsvp !== rsvp(g.key)) d.push({ f: "rsvp", label: "RSVP", sv: RSVP_LABEL[sheet.rsvp] + " (sheet: " + sheet.rsvpRaw + ")", av: RSVP_LABEL[rsvp(g.key)], val: sheet.rsvp });
+      if (names.length === 1 && party > 0 && wantPlus !== hasPlus(g.key)) d.push({ f: "plusOne", label: "+1", sv: wantPlus ? "Yes (party of " + party + ")" : "No (party of " + party + ")", av: hasPlus(g.key) ? "Yes" : "No", val: wantPlus });
+      if (sheet.award !== !!i.award) d.push({ f: "award", label: "Award recipient", sv: sheet.award ? "Yes 🏆" : "No", av: i.award ? "Yes 🏆" : "No", val: sheet.award });
+      if (sheet.email && sheet.email.toLowerCase() !== String(i.email || "").toLowerCase()) d.push({ f: "email", label: "Email", sv: sheet.email, av: i.email || "—", val: sheet.email });
+      if (sheet.conf && sheet.conf !== hotelConf(g.key)) d.push({ f: "conf", label: "Hotel conf #", sv: sheet.conf, av: hotelConf(g.key) || "—", val: sheet.conf });
+      if (sheet.hotelRsvp && sheet.hotelRsvp !== (i.hotelRsvp || "")) d.push({ f: "hotelRsvp", label: "Hotel room RSVP", sv: sheet.hotelRsvp, av: i.hotelRsvp || "—", val: sheet.hotelRsvp });
+      if (sheet.hotelGuests && sheet.hotelGuests !== String(i.hotelGuests || "")) d.push({ f: "hotelGuests", label: "Hotel room guests", sv: sheet.hotelGuests, av: i.hotelGuests || "—", val: sheet.hotelGuests });
+      // informational: position / location vs FindMi
+      if (sheet.position && !new RegExp(sheet.position.replace(/general manager/i, "GM").replace(/assistant/i, "A").slice(0, 3), "i").test(g.sub) && !(sheet.position === "DPM" && g.group !== "gm")) info.push(`${g.name}: sheet says ${sheet.position}${sheet.location ? " at " + sheet.location : ""}, app (FindMi) says ${g.sub}`);
+      if (d.length) diffs.push({ key: g.key, name: g.name, d });
+    });
+  });
+  const notOnSheet = guests.filter(g => !seen.has(g.key));
+  cmpPlan = { notInApp, diffs, notOnSheet, info };
+  const row = (cb, a, b, c, d) => `<div class="cmp">${cb}<div>${a}</div><div class="f">${b}</div><div class="sv">${c}</div><div class="av">${d}</div></div>`;
+  let h = "";
+  h += `<div class="cmp-sect"><h4>On the sheet but not in the app <span class="n">${notInApp.length}</span>${notInApp.length ? `<span class="all" onclick="cmpAll('a',true)">tick all</span>` : ""}</h4>`;
+  if (!notInApp.length) h += `<div class="sy info"><div class="d">Everyone on the sheet is in the app.</div></div>`;
+  notInApp.forEach((x, i) => h += `<div class="cmp simple"><input type="checkbox" data-a="${i}" onchange="cmpCount()"><div><b>${esc(x.name)}</b> <span class="av">${esc([x.sheet.position, x.sheet.location, "RSVP " + x.sheet.rsvpRaw, x.sheet.party ? "party of " + x.sheet.party : ""].filter(Boolean).join(" · "))}</span><div class="av" style="font-size:.7rem;">Tick to add as a guest (Other guests) with the sheet's RSVP, +1, award and hotel details.</div></div></div>`);
+  h += `</div><div class="cmp-sect"><h4>Differences <span class="n">${diffs.reduce((n, x) => n + x.d.length, 0)}</span>${diffs.length ? `<span class="all" onclick="cmpAll('d',true)">tick all</span>` : ""}</h4>`;
+  if (!diffs.length) h += `<div class="sy info"><div class="d">No differences for the people on both lists.</div></div>`;
+  else h += `<div class="cmp hd"><div></div><div>Guest</div><div>Field</div><div>Sheet says</div><div>App has</div></div>`;
+  diffs.forEach((x, i) => x.d.forEach((dd, j) => h += row(`<input type="checkbox" data-d="${i}:${j}" onchange="cmpCount()">`, `<b>${esc(x.name)}</b>`, esc(dd.label), esc(dd.sv), esc(dd.av))));
+  h += `</div><div class="cmp-sect"><h4>In the app but not on the sheet <span class="n">${notOnSheet.length}</span></h4>`;
+  if (!notOnSheet.length) h += `<div class="sy info"><div class="d">Everyone in the app is on the sheet.</div></div>`;
+  notOnSheet.forEach(g => h += `<div class="cmp simple"><div></div><div><b>${esc(g.name)}</b> <span class="av">${esc(g.sub)} · RSVP ${RSVP_LABEL[rsvp(g.key)]}</span></div></div>`);
+  h += `</div>`;
+  if (info.length) h += `<div class="cmp-sect"><h4>Position / location notes <span class="n">${info.length}</span></h4>${info.map(t => `<div class="sy info"><div class="d">${esc(t)}</div></div>`).join("")}<div class="sy info"><div class="d">Informational only — the app takes roles and stores from FindMi.</div></div></div>`;
+  $("cBody").innerHTML = h;
+  $("cMeta").textContent = `${rows.filter(r => str(pick(r, /^name/i))).length} rows on the sheet · ${guests.length} people in the app`;
+  cmpCount();
+};
+window.cmpAll = (which, on) => { document.querySelectorAll(`#cBody input[data-${which}]`).forEach(cb => cb.checked = on); cmpCount(); };
+window.cmpCount = () => { const n = document.querySelectorAll("#cBody input:checked").length; $("cApply").disabled = !n; $("cApply").textContent = n ? `Apply ${n} change${n === 1 ? "" : "s"}` : "Apply ticked"; };
+window.applyCompare = () => {
+  if (!cmpPlan) return;
+  const fields = []; let n = 0, hotelTouched = false; const h = state.hotel = state.hotel || { conf: {} }; h.conf = h.conf || {}; h.email = h.email || {};
+  document.querySelectorAll("#cBody input[data-a]:checked").forEach(cb => {
+    const x = cmpPlan.notInApp[Number(cb.dataset.a)]; const id = "x_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+    const ex = { id, name: personName(x.name), group: "extra", role: [x.sheet.position, x.sheet.location].filter(Boolean).join(" · ") || "From master sheet" };
+    const gi = { rsvp: x.sheet.rsvp, plusOne: splitNames(x.rawName).length === 1 && x.sheet.party >= 2, award: x.sheet.award, email: x.sheet.email, hotelRsvp: x.sheet.hotelRsvp, hotelGuests: x.sheet.hotelGuests };
+    state.extras[id] = ex; state.guests[id] = gi; fields.push([["extras", id], ex], [["guests", id], gi]);
+    if (x.sheet.conf) { h.conf[id] = x.sheet.conf; hotelTouched = true; } n++;
+  });
+  document.querySelectorAll("#cBody input[data-d]:checked").forEach(cb => {
+    const [i, j] = cb.dataset.d.split(":").map(Number); const x = cmpPlan.diffs[i], dd = x.d[j];
+    if (dd.f === "conf") { h.conf[x.key] = dd.val; hotelTouched = true; }
+    else { state.guests[x.key] = Object.assign({}, gInfo(x.key), { [dd.f]: dd.val }); if (dd.f === "plusOne" && !dd.val) unseat("p:" + x.key); fields.push([["guests", x.key, dd.f], dd.val]); }
+    n++;
+  });
+  if (hotelTouched) fields.push([["hotel", "conf"], h.conf]);
+  patch(fields, "Applied " + n + " change" + (n === 1 ? "" : "s") + " from the master spreadsheet");
+  buildRoster(); closeModal("cmpModal"); render(); toast(n + " change" + (n === 1 ? "" : "s") + " applied");
+};
+
 /* ---- hotel confirmations ---- */
 function hotelConf(key) { return ((state.hotel || {}).conf || {})[key] || ""; }
 let hRows = null;
@@ -1148,8 +1268,8 @@ window.parseHotel = rows => {
   const guests = Object.values(roster).filter(g => !hidden(g.key));
   hRows = rows.map(r => ({ orig: pick(r, /name/i, /updat|new/i), updated: pick(r, /updat|new/i), conf: pick(r, /conf|number|#|res/i), email: pick(r, /mail/i) })).filter(x => (x.orig || x.updated) && x.conf).map(x => {
     const name = x.updated || x.orig;                       // the reservation belongs to the updated name when there is one
-    const hits = guests.filter(g => samePerson(g.name, name));
-    const origHit = x.updated ? guests.find(g => samePerson(g.name, x.orig)) : null;
+    const hits = guestHits(name, guests);
+    const origHit = x.updated ? guestHits(x.orig, guests)[0] : null;
     return { name, orig: x.orig, updated: x.updated, email: x.email, conf: x.conf.toUpperCase(), key: hits.length === 1 ? hits[0].key : "", ambiguous: hits.length > 1 ? hits : null, origKey: origHit ? origHit.key : "" };
   });
   renderHotelPreview();
@@ -1358,7 +1478,7 @@ function renderCheckin() {
   list.forEach(x => { const o = x.o, ck = state.checkin[o.occ] || {}, a = ck[first]; const g = roster[o.key]; const conf = hotelConf(o.plus ? "p:" + o.key : o.key); const walk = isWalkin(o.key);
     h += `<div class="ck-row ${a === true ? "done" : a === "no" ? "noshow" : ""} ${o.plus ? "plus" : ""} ${single && !o.plus ? "ck-hit" : ""}" data-occ="${o.occ}">
       <button class="arr ${ckState(a)}" onclick="toggleCheck('${o.occ}','${esc(first)}')">${a === true ? `✓ Arrived<small>${fmtT(ck["_t_" + first])}</small>` : a === "no" ? `✗ No-show<small>tap to clear</small>` : `Arrive`}</button>
-      <div><div class="nm">${o.plus ? "↳ " : ""}${esc(o.name)}</div><div class="sub">${x.t ? `<span class="tbl">${esc(x.t.name)}</span>` : `<span class="pill na">no seat</span>`}<span>${esc(o.sub)}</span>${conf ? `<span class="hotel-chip" onclick="showConf('${o.key}'${o.plus ? ",true" : ""})">🏨 ${esc(conf)}</span>` : ""}${walk ? `<span class="pill walk">walk-in</span><span class="pill noinv">not invited</span>` : rsvp(o.key) === "no" ? `<span class="pill noinv">had declined</span>` : rsvp(o.key) === "invited" ? `<span class="pill na">no RSVP</span>` : ""}</div></div>
+      <div><div class="nm">${o.plus ? "↳ " : ""}${esc(o.name)}</div><div class="sub">${x.t ? `<span class="tbl">${esc(x.t.name)}</span>` : `<span class="pill na">no seat</span>`}<span>${esc(o.sub)}</span>${conf ? `<span class="hotel-chip" onclick="showConf('${o.key}'${o.plus ? ",true" : ""})">🏨 ${esc(conf)}</span>` : ""}${!o.plus && gInfo(o.key).award ? `<span class="pill award">🏆 Award</span>` : ""}${walk ? `<span class="pill walk">walk-in</span><span class="pill noinv">not invited</span>` : rsvp(o.key) === "no" ? `<span class="pill noinv">had declined</span>` : rsvp(o.key) === "invited" ? `<span class="pill na">no RSVP</span>` : ""}</div></div>
       <div class="cks">${colsFor(o).slice(1).map(c => `<div class="ck"><button class="${ckState(ck[c])}" onclick="toggleCheck('${o.occ}','${esc(c)}')" title="${esc(c)}${ck["_t_" + c] ? " · " + fmtT(ck["_t_" + c]) : ""}">${ck[c] === true ? "✓" : ck[c] === "no" ? "✗" : ""}</button><label>${esc(c)}</label></div>`).join("")}</div>
       <div class="ck-acts">${o.plus ? `<input class="p1name" data-key="${o.key}" placeholder="+1's name" value="${esc(gInfo(o.key).plusOneName || "")}" onchange="ckPlusName('${o.key}', this.value)" onkeydown="if(event.key==='Enter')this.blur()"><button class="btn xs" title="Remove +1" onclick="ckRemovePlus('${o.key}')">×</button>` : hasPlus(o.key) ? "" : `<button class="btn" onclick="ckAddPlus('${o.key}')" title="They brought a guest">+1</button>`}</div>
     </div>`; });
@@ -1375,7 +1495,7 @@ function xlsxOut(sheets, filename) {
 function groupLabel(g) { return (GROUPS[g] || {}).label || g; }
 window.exportGuests = () => {
   const rows = Object.values(roster).filter(g => !hidden(g.key)).sort((a, b) => Object.keys(GROUPS).indexOf(a.group) - Object.keys(GROUPS).indexOf(b.group) || a.name.localeCompare(b.name)).map(g => { const t = tableOfOcc("g:" + g.key), i = gInfo(g.key); const h = state.hotel || {};
-    return { "Name": g.name, "Group": groupLabel(g.group), "Role / store": g.sub, "RSVP": rsvp(g.key) === "invited" ? "No reply" : rsvp(g.key) === "yes" ? "Yes" : "No", "+1": hasPlus(g.key) ? "Yes" : "", "+1 name": hasPlus(g.key) ? (i.plusOneName || "") : "", "Table": t ? t.name : "", "+1 table": hasPlus(g.key) && tableOfOcc("p:" + g.key) ? tableOfOcc("p:" + g.key).name : "", "Locked table": lockOf(g.key) ? (state.tables.find(x => x.id === lockOf(g.key)) || {}).name : "", "Hotel conf #": hotelConf(g.key), "+1 hotel conf #": hotelConf("p:" + g.key), "Email": (h.email || {})[g.key] || g.email || "", "Phone": g.phone ? fmtPhone(g.phone) : "", "Needs invite": i.needsInvite ? "Yes" : "", "Note": i.note || "", "Source": g.extra ? (isWalkin(g.key) ? "Walk-in" : "Added by hand") : "FindMi" }; });
+    return { "Name": g.name, "Group": groupLabel(g.group), "Role / store": g.sub, "RSVP": rsvp(g.key) === "invited" ? "No reply" : rsvp(g.key) === "yes" ? "Yes" : "No", "+1": hasPlus(g.key) ? "Yes" : "", "+1 name": hasPlus(g.key) ? (i.plusOneName || "") : "", "Table": t ? t.name : "", "+1 table": hasPlus(g.key) && tableOfOcc("p:" + g.key) ? tableOfOcc("p:" + g.key).name : "", "Locked table": lockOf(g.key) ? (state.tables.find(x => x.id === lockOf(g.key)) || {}).name : "", "Hotel conf #": hotelConf(g.key), "+1 hotel conf #": hotelConf("p:" + g.key), "Email": i.email || (h.email || {})[g.key] || g.email || "", "Phone": g.phone ? fmtPhone(g.phone) : "", "Award": i.award ? "Yes" : "", "Hotel RSVP": i.hotelRsvp || "", "Hotel guests": i.hotelGuests || "", "Needs invite": i.needsInvite ? "Yes" : "", "Note": i.note || "", "Source": g.extra ? (isWalkin(g.key) ? "Walk-in" : "Added by hand") : "FindMi" }; });
   xlsxOut([["Guests", rows]], "PartyMi_guest_list_" + new Date().toISOString().slice(0, 10) + ".xlsx");
 };
 window.exportCheckin = () => {
