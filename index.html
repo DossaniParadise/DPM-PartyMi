@@ -256,11 +256,35 @@
   footer { font-size: .7rem; color: var(--muted); text-align: center; padding: 12px; }
 
   /* ---- print ---- */
+  /* ---- report ---- */
+  .rep h2 { font-family: var(--font-display); font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 2px solid var(--tint-2); }
+  .rep h2:first-child { margin-top: 0; }
+  .rep .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+  .rep .kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .rep .kpi .l { font-size: .62rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .rep .kpi .v { font-size: 1.4rem; font-weight: 800; line-height: 1.1; } .rep .kpi .s { font-size: .7rem; color: var(--muted); }
+  .rep .kpi.good .v { color: var(--ok); } .rep .kpi.bad .v { color: var(--bad); } .rep .kpi.warn .v { color: var(--warn); }
+  .rep table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+  .rep th, .rep td { padding: 5px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+  .rep th { font-size: .64rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); background: var(--surface-2); }
+  .rep td.n, .rep th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .rep tr.total td { font-weight: 800; border-top: 2px solid var(--line-2); }
+  .rep .bar { display: inline-block; height: 8px; background: var(--navy); border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+  .rep .hist { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 6px 0 0; border-bottom: 1px solid var(--line-2); }
+  .rep .hist div { flex: 1; background: var(--navy); border-radius: 3px 3px 0 0; position: relative; min-width: 6px; }
+  .rep .hist div span { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); font-size: .6rem; font-weight: 700; color: var(--ink-2); }
+  .rep .hist div.peak { background: var(--red); }
+  .rep .hl { display: flex; gap: 3px; } .rep .hl span { flex: 1; font-size: .56rem; color: var(--muted); text-align: center; min-width: 6px; overflow: hidden; }
+  .rep .note { font-size: .74rem; color: var(--muted); margin-top: 6px; }
+  .rep .pct { color: var(--muted); font-size: .72rem; }
+  .rep ul.insights { padding-left: 18px; font-size: .84rem; line-height: 1.6; }
   #printArea { display: none; }
   @media print {
     body > *:not(#printArea) { display: none !important; }
     #printArea { display: block; font-family: var(--font-sans); color: #000; }
     #printArea h1 { font-family: var(--font-display); font-size: 18pt; margin-bottom: 2pt; }
+    #printArea .rep h2 { font-size: 11pt; margin: 12pt 0 4pt; border-bottom: 1pt solid #999; } #printArea .rep table { font-size: 8.5pt; } #printArea .rep .kpis { grid-template-columns: repeat(5, 1fr); } #printArea .rep .kpi { border: .5pt solid #999; } #printArea .rep .kpi .v { font-size: 13pt; }
+    #printArea .rep .hist div { background: #333; } #printArea .rep .hist div.peak { background: #000; } #printArea .rep .bar { background: #333; }
     #printArea .pm { font-size: 9pt; color: #555; margin-bottom: 12pt; }
     .ptables { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10pt; }
     .ptbl { border: 1pt solid #333; border-radius: 8pt; padding: 7pt 9pt; break-inside: avoid; }
@@ -329,6 +353,7 @@
     <button class="hbtn" onclick="syncFindMi()" title="Re-read FindMi and show who changed">🔄 Sync FindMi</button>
     <button class="hbtn" onclick="openLog()">📜 Log</button>
     <button class="hbtn" onclick="openSettings()">⚙ Party</button>
+    <button class="hbtn" onclick="openReport()">📊 Report</button>
     <button class="hbtn" onclick="printChart()">🖨 Print</button>
     <button class="hbtn" onclick="signOut()" title="Sign out">⏻</button>
   </div>
@@ -418,7 +443,7 @@
     <div id="checkList"></div>
   </section>
 </main>
-<footer>DPM PartyMi · v3.2 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
+<footer>DPM PartyMi · v3.3 · Guests come live from DPM FindMi (read-only) · RSVPs, +1s, tables and seating are saved in Firestore (partymi)</footer>
 
 <!-- Extra guest modal -->
 <div class="backdrop" id="extraModal"><div class="modal">
@@ -567,6 +592,12 @@
 <button id="toTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Back to top">↑</button>
 <div id="toast"></div>
 <div id="printArea"></div>
+
+<!-- Post-party report -->
+<div class="backdrop" id="repModal"><div class="modal" style="max-width:1000px;">
+  <div class="mh"><h3>Post-party report</h3><div style="display:flex;gap:6px;"><button class="btn xs" onclick="exportReport()">⬇ Excel</button><button class="btn xs" onclick="printReport()">🖨 Print / PDF</button><button class="x" onclick="closeModal('repModal')">×</button></div></div>
+  <div class="mb rep" id="repBody"></div>
+</div></div>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -1669,6 +1700,103 @@ window.saveCheckCols = () => { if (!guardEvent("Check-in columns")) return;
 };
 
 /* ---- print ---- */
+/* ============================================================
+   POST-PARTY REPORT
+   ============================================================ */
+function reportData() {
+  const cols = checkCols(), first = cols[0]; const d = findmi || {}, coaches = d.areaCoaches || {}, dirs = d.directors || {};
+  const gs = Object.values(roster).filter(g => !hidden(g.key));
+  const arrivedAt = occ => { const c = state.checkin[occ] || {}; return c[first] === true ? (c["_t_" + first] || null) : null; };
+  const rows = [];
+  gs.forEach(g => { const walk = isWalkin(g.key);
+    ["g:" + g.key].concat(hasPlus(g.key) ? ["p:" + g.key] : []).forEach(occ => { const plus = occ.startsWith("p:"); const t = arrivedAt(occ); const ck = state.checkin[occ] || {};
+      rows.push({ occ, key: g.key, name: plus ? plusName(g.key) : g.name, plus, walk, group: g.group, cluster: g.cluster, sub: g.sub, division: g.division || "", rsvp: rsvp(g.key), invited: !walk, arrived: !!t, t, noShow: ck[first] === "no", station: ck["_by_" + first] || "", award: !plus && !!gInfo(g.key).award, hotel: !!hotelConf(plus ? "p:" + g.key : g.key), table: (tableOfOcc(occ) || {}).name || "", picks: cols.slice(1).filter(c => colApplies(c, occInfo(occ))).map(c => ({ c, v: ck[c] === true })) }); });
+  });
+  const inv = rows.filter(r => r.invited), guestsOnly = inv.filter(r => !r.plus), plus = inv.filter(r => r.plus), walk = rows.filter(r => r.walk);
+  const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+  const times = rows.filter(r => r.t).map(r => r.t).sort((a, b) => a - b);
+  const avg = times.length ? times.reduce((a, b) => a + b, 0) / times.length : null, med = times.length ? times[Math.floor(times.length / 2)] : null;
+  // 15-minute histogram
+  let hist = [];
+  if (times.length) { const start = Math.floor(times[0] / 900000) * 900000, end = times[times.length - 1]; for (let b = start; b <= end; b += 900000) hist.push({ t: b, n: times.filter(x => x >= b && x < b + 900000).length }); }
+  const peak = hist.length ? hist.reduce((m, x) => x.n > m.n ? x : m, hist[0]) : null;
+  // by District Manager (and other groups)
+  const dmName = c => c.startsWith("dm_") ? ((coaches[c.slice(3)] || {}).name || "DM") : c.startsWith("do_") ? ((dirs[c.slice(3)] || {}).name || "Director") + " (direct)" : c === "exec" ? "VP & Directors" : c.startsWith("support") ? "Support · " + ((Object.values(roster).find(g => g.cluster === c && g.group === "support") || { sub: "" }).sub.split(" · ").pop() || (c.split("_")[1] || "").toUpperCase()) : c === "tech" ? "Repair Technicians" : c === "gm_other" ? "GMs (no DM)" : "Other guests";
+  const byDm = {};
+  rows.forEach(r => { const k = r.cluster || "extra"; const b = byDm[k] = byDm[k] || { k, name: dmName(k), isDm: k.startsWith("dm_"), inv: 0, came: 0, plus: 0, plusCame: 0, walk: 0, times: [], dmCame: null };
+    if (r.walk) { b.walk++; if (r.arrived) b.came++; } else if (r.plus) { b.plus++; if (r.arrived) b.plusCame++; } else { b.inv++; if (r.arrived) b.came++; }
+    if (r.t) b.times.push(r.t); if (k.startsWith("dm_") && r.key === k) b.dmCame = r.arrived; });
+  const dmRows = Object.values(byDm).map(b => Object.assign(b, { pct: pct(b.came, b.inv), avg: b.times.length ? b.times.reduce((a, x) => a + x, 0) / b.times.length : null })).sort((a, b) => (b.isDm - a.isDm) || (b.pct - a.pct) || a.name.localeCompare(b.name));
+  const byGroup = Object.keys(GROUPS).map(gk => { const r = guestsOnly.filter(x => x.group === gk); return { name: GROUPS[gk].label, inv: r.length, came: r.filter(x => x.arrived).length, pct: pct(r.filter(x => x.arrived).length, r.length) }; }).filter(x => x.inv);
+  const byDiv = Object.keys(DIV_LABEL).map(dv => { const r = guestsOnly.filter(x => x.group === "gm" && x.division === dv); return { name: DIV_LABEL[dv], inv: r.length, came: r.filter(x => x.arrived).length, pct: pct(r.filter(x => x.arrived).length, r.length) }; }).filter(x => x.inv);
+  const byRsvp = ["yes", "invited", "no"].map(v => { const r = guestsOnly.filter(x => x.rsvp === v); return { name: RSVP_LABEL[v], inv: r.length, came: r.filter(x => x.arrived).length, pct: pct(r.filter(x => x.arrived).length, r.length) }; });
+  const picks = cols.slice(1).map(c => { const app = rows.filter(r => r.arrived && r.picks.some(p => p.c === c)); const got = app.filter(r => r.picks.find(p => p.c === c).v).length; return { c, app: app.length, got, pct: pct(got, app.length) }; });
+  const stations = {}; rows.filter(r => r.arrived).forEach(r => { const k = r.station || "(unnamed station)"; stations[k] = (stations[k] || 0) + 1; });
+  const tables = state.tables.map(t => { const seated = Object.keys(state.seats).filter(k => k.startsWith(t.id + ":")).map(k => state.seats[k]); const came = seated.filter(o => arrivedAt(o)).length; return { name: t.name, seats: t.seats, seated: seated.length, came, empty: t.seats - came, noShow: seated.length - came }; });
+  const awards = guestsOnly.filter(r => r.award), hotelRows = rows.filter(r => r.hotel);
+  const est = (state.budget.items || []).reduce((a, i) => a + lineTotal(i), 0);
+  const cameTotal = rows.filter(r => r.arrived).length;
+  return { rows, inv, guestsOnly, plus, walk, pct, times, avg, med, hist, peak, dmRows, byGroup, byDiv, byRsvp, picks, stations, tables, awards, hotelRows, est, cameTotal, cols, first };
+}
+function reportHtml(R) {
+  const { guestsOnly, plus, walk, pct, times, avg, med, hist, peak, dmRows, byGroup, byDiv, byRsvp, picks, stations, tables, awards, hotelRows, est, cameTotal } = R;
+  const came = guestsOnly.filter(r => r.arrived).length, noShow = guestsOnly.length - came, plusCame = plus.filter(r => r.arrived).length, walkCame = walk.filter(r => r.arrived).length;
+  const declinedCame = guestsOnly.filter(r => r.rsvp === "no" && r.arrived).length, yesNoShow = guestsOnly.filter(r => r.rsvp === "yes" && !r.arrived).length;
+  const fmt = t => t ? new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "—";
+  const kpi = (l, v, s, cls) => `<div class="kpi ${cls || ""}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s || ""}</div></div>`;
+  const bar = (p, w) => `<span class="bar" style="width:${Math.round((w || 90) * p / 100)}px"></span>${p}%`;
+  let h = `<h2>Attendance</h2><div class="kpis">
+    ${kpi("Invited (guest list)", guestsOnly.length, "excl. +1s & walk-ins")}
+    ${kpi("Came", came, pct(came, guestsOnly.length) + "% of invited", "good")}
+    ${kpi("Didn't come", noShow, pct(noShow, guestsOnly.length) + "% of invited", "bad")}
+    ${kpi("+1s who came", plusCame, "of " + plus.length + " expected")}
+    ${kpi("Walk-ins", walkCame, "not on the list", walkCame ? "warn" : "")}
+    ${kpi("Total heads", cameTotal, "invited + +1s + walk-ins")}
+    ${kpi("Avg arrival", fmt(avg), "median " + fmt(med))}
+    ${kpi("Peak 15 min", peak ? fmt(peak.t) : "—", peak ? peak.n + " arrivals" : "")}
+  </div>`;
+  h += `<h2>Did RSVPs predict who came?</h2><table><tr><th>RSVP said</th><th class="n">Invited</th><th class="n">Came</th><th>Show rate</th></tr>${byRsvp.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${r.inv}</td><td class="n">${r.came}</td><td>${bar(r.pct)}</td></tr>`).join("")}</table>
+    <div class="note">${yesNoShow} said Yes and didn't come · ${declinedCame} said No and came anyway · ${guestsOnly.filter(r => r.rsvp === "invited").length} never replied.</div>`;
+  h += `<h2>By District Manager</h2><table><tr><th>DM / group</th><th class="n">Invited</th><th class="n">Came</th><th>Show rate</th><th class="n">+1s came</th><th class="n">Walk-ins</th><th>Avg arrival</th><th>DM came?</th></tr>
+    ${dmRows.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${r.inv}</td><td class="n">${r.came}</td><td>${r.inv ? bar(r.pct, 70) : ""}</td><td class="n">${r.plusCame}/${r.plus}</td><td class="n">${r.walk || ""}</td><td>${fmt(r.avg)}</td><td>${r.dmCame === null ? "" : r.dmCame ? "✓" : "✗"}</td></tr>`).join("")}
+    <tr class="total"><td>Total</td><td class="n">${guestsOnly.length}</td><td class="n">${came}</td><td>${bar(pct(came, guestsOnly.length), 70)}</td><td class="n">${plusCame}/${plus.length}</td><td class="n">${walkCame}</td><td>${fmt(avg)}</td><td></td></tr></table>
+    <div class="note">Sorted by show rate; GMs count under the DM FindMi assigns to their store. "Came" for walk-ins counts the walk-in itself.</div>`;
+  if (hist.length) h += `<h2>Arrivals over the evening (15-minute blocks)</h2><div class="hist">${hist.map(b => `<div class="${peak && b.t === peak.t ? "peak" : ""}" style="height:${peak && peak.n ? Math.max(4, b.n / peak.n * 100) : 4}%"><span>${b.n || ""}</span></div>`).join("")}</div><div class="hl">${hist.map((b, i) => `<span>${i % Math.max(1, Math.ceil(hist.length / 12)) === 0 ? fmt(b.t) : ""}</span>`).join("")}</div>
+    <div class="note">First arrival ${fmt(times[0])} · last ${fmt(times[times.length - 1])} · half of everyone had arrived by ${fmt(med)}${peak ? " · busiest block " + fmt(peak.t) + "–" + fmt(peak.t + 900000) + " (" + peak.n + " people, " + pct(peak.n, times.length) + "% of all arrivals)" : ""}.</div>`;
+  h += `<h2>By group</h2><table><tr><th>Group</th><th class="n">Invited</th><th class="n">Came</th><th>Show rate</th></tr>${byGroup.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${r.inv}</td><td class="n">${r.came}</td><td>${bar(r.pct)}</td></tr>`).join("")}</table>`;
+  if (byDiv.length > 1) h += `<h2>GMs by brand</h2><table><tr><th>Brand</th><th class="n">Invited</th><th class="n">Came</th><th>Show rate</th></tr>${byDiv.map(r => `<tr><td>${esc(r.name)}</td><td class="n">${r.inv}</td><td class="n">${r.came}</td><td>${bar(r.pct)}</td></tr>`).join("")}</table>`;
+  if (picks.length) h += `<h2>Pickups (of those who came)</h2><table><tr><th>Item</th><th class="n">Eligible</th><th class="n">Handed out</th><th>Rate</th></tr>${picks.map(r => `<tr><td>${esc(r.c)}</td><td class="n">${r.app}</td><td class="n">${r.got}</td><td>${bar(r.pct)}</td></tr>`).join("")}</table><div class="note">Anything under 100% is someone who arrived but never collected that item.</div>`;
+  if (awards.length || hotelRows.length) h += `<h2>Awards & hotel</h2><div class="kpis">${awards.length ? kpi("Award recipients", awards.filter(r => r.arrived).length + " / " + awards.length, "came · " + (awards.filter(r => !r.arrived).map(r => r.name).join(", ") || "all present"), awards.every(r => r.arrived) ? "good" : "bad") : ""}${hotelRows.length ? kpi("Hotel rooms used", hotelRows.filter(r => r.arrived).length + " / " + hotelRows.length, "confirmations whose guest came" + (hotelRows.filter(r => !r.arrived).length ? " · unused: " + hotelRows.filter(r => !r.arrived).map(r => r.name).join(", ") : ""), hotelRows.every(r => r.arrived) ? "good" : "warn") : ""}</div>`;
+  if (tables.length) { const emptySeats = tables.reduce((a, t) => a + t.empty, 0), seatNoShow = tables.reduce((a, t) => a + t.noShow, 0); h += `<h2>Seating</h2><div class="kpis">${kpi("Seats", tables.reduce((a, t) => a + t.seats, 0), tables.length + " tables")}${kpi("Empty chairs", emptySeats, pct(emptySeats, tables.reduce((a, t) => a + t.seats, 0)) + "% of seats", emptySeats ? "warn" : "good")}${kpi("Assigned, didn't come", seatNoShow, "seats held for no-shows", seatNoShow ? "bad" : "good")}</div><table><tr><th>Table</th><th class="n">Seats</th><th class="n">Assigned</th><th class="n">Came</th><th class="n">Empty</th></tr>${tables.map(t => `<tr><td>${esc(t.name)}</td><td class="n">${t.seats}</td><td class="n">${t.seated}</td><td class="n">${t.came}</td><td class="n">${t.empty}</td></tr>`).join("")}</table>`; }
+  const st = Object.entries(stations).sort((a, b) => b[1] - a[1]); if (st.length) h += `<h2>Check-in stations</h2><table><tr><th>Station</th><th class="n">Check-ins</th><th>Share</th></tr>${st.map(([k, n]) => `<tr><td>${esc(k)}</td><td class="n">${n}</td><td>${bar(pct(n, cameTotal))}</td></tr>`).join("")}</table>`;
+  if (est) h += `<h2>Cost</h2><div class="kpis">${kpi("Budget (estimated)", "$" + Math.round(est).toLocaleString(), "")}${kpi("Per head who came", cameTotal ? "$" + Math.round(est / cameTotal).toLocaleString() : "—", cameTotal + " heads")}${kpi("Per invited guest", guestsOnly.length ? "$" + Math.round(est / guestsOnly.length).toLocaleString() : "—", "what you planned for")}${kpi("Spent on no-shows", "$" + Math.round(est / Math.max(1, guestsOnly.length + plus.length) * (noShow + plus.length - plusCame)).toLocaleString(), "share of per-head cost for empty seats", "warn")}</div>`;
+  // insights
+  const ins = [];
+  if (guestsOnly.length) ins.push(`<b>${pct(came, guestsOnly.length)}%</b> of the guest list came (${came} of ${guestsOnly.length}).`);
+  if (yesNoShow) ins.push(`${yesNoShow} people RSVP'd <b>Yes</b> and didn't show — plan catering at about ${pct(byRsvp[0].came, byRsvp[0].inv)}% of "Yes" next time.`);
+  if (declinedCame) ins.push(`${declinedCame} who declined came anyway.`);
+  if (walkCame) ins.push(`${walkCame} walk-in${walkCame === 1 ? "" : "s"} — ${pct(walkCame, cameTotal)}% of heads weren't on the list.`);
+  if (plus.length) ins.push(`+1s: ${plusCame} of ${plus.length} expected came (${pct(plusCame, plus.length)}%).`);
+  if (dmRows.filter(r => r.isDm).length > 1) { const best = dmRows.filter(r => r.isDm && r.inv)[0], worst = dmRows.filter(r => r.isDm && r.inv).slice(-1)[0]; if (best && worst && best !== worst) ins.push(`Best district turnout: <b>${esc(best.name)}</b> (${best.pct}%) · lowest: <b>${esc(worst.name)}</b> (${worst.pct}%).`); const dmMissing = dmRows.filter(r => r.isDm && r.dmCame === false); if (dmMissing.length) ins.push(`DMs who didn't come: ${dmMissing.map(r => esc(r.name)).join(", ")}.`); }
+  if (peak) ins.push(`Busiest check-in window was ${fmt(peak.t)}–${fmt(peak.t + 900000)} with ${peak.n} arrivals — staff the desk for that.`);
+  const lowPick = picks.filter(p => p.app && p.pct < 90); if (lowPick.length) ins.push(`Pickups missed: ${lowPick.map(p => esc(p.c) + " " + p.pct + "%").join(", ")} — put the table at the exit or check at the door.`);
+  if (ins.length) h = `<h2>Headlines</h2><ul class="insights">${ins.map(i => `<li>${i}</li>`).join("")}</ul>` + h;
+  return h;
+}
+window.openReport = () => { const R = reportData(); $("repBody").innerHTML = reportHtml(R); $("repModal").classList.add("active"); };
+window.printReport = () => { const R = reportData(); const s = state.settings; $("printArea").innerHTML = `<h1>${esc(s.name || "Post-party report")}</h1><div class="pm">${esc(s.when || "")}${s.when ? " · " : ""}generated ${new Date().toLocaleString()}</div><div class="rep">${reportHtml(R)}</div>`; window.print(); };
+window.exportReport = () => {
+  const R = reportData(); const fmt = t => t ? new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+  const came = R.guestsOnly.filter(r => r.arrived).length;
+  const summary = [["Invited (guest list)", R.guestsOnly.length], ["Came", came], ["Came %", R.pct(came, R.guestsOnly.length)], ["Didn't come", R.guestsOnly.length - came], ["+1s expected", R.plus.length], ["+1s came", R.plus.filter(r => r.arrived).length], ["Walk-ins", R.walk.filter(r => r.arrived).length], ["Total heads", R.cameTotal], ["Average arrival", fmt(R.avg)], ["Median arrival", fmt(R.med)], ["First arrival", fmt(R.times[0])], ["Last arrival", fmt(R.times[R.times.length - 1])], ["Peak 15 min", R.peak ? fmt(R.peak.t) + " (" + R.peak.n + ")" : ""]].map(([k, v]) => ({ "Measure": k, "Value": v }));
+  const dm = R.dmRows.map(r => ({ "DM / group": r.name, "Invited": r.inv, "Came": r.came, "Show rate %": r.pct, "+1s expected": r.plus, "+1s came": r.plusCame, "Walk-ins": r.walk, "Avg arrival": fmt(r.avg), "DM came": r.dmCame === null ? "" : r.dmCame ? "Yes" : "No" }));
+  const people = R.rows.map(r => ({ "Name": r.name, "Type": r.plus ? "+1" : r.walk ? "Walk-in" : "Guest", "Group": groupLabel(r.group), "Role / store": r.sub, "DM / cluster": (R.dmRows.find(d => d.k === r.cluster) || {}).name || "", "RSVP": r.walk ? "" : RSVP_LABEL[r.rsvp], "Came": r.arrived ? "Yes" : r.noShow ? "No (✗)" : "No", "Arrived at": fmt(r.t), "Station": r.station, "Table": r.table, "Award": r.award ? "Yes" : "", "Hotel": r.hotel ? "Yes" : "" }));
+  const hist = R.hist.map(b => ({ "Block": fmt(b.t), "Arrivals": b.n }));
+  const rsvp = R.byRsvp.map(r => ({ "RSVP": r.name, "Invited": r.inv, "Came": r.came, "Show rate %": r.pct }));
+  const picks = R.picks.map(p => ({ "Item": p.c, "Eligible": p.app, "Handed out": p.got, "Rate %": p.pct }));
+  const tables = R.tables.map(t => ({ "Table": t.name, "Seats": t.seats, "Assigned": t.seated, "Came": t.came, "Empty": t.empty }));
+  xlsxOut([["Summary", summary], ["By DM", dm], ["By RSVP", rsvp], ["Arrivals", hist], ["Pickups", picks], ["Tables", tables], ["People", people]], "PartyMi_report_" + new Date().toISOString().slice(0, 10) + ".xlsx");
+};
 window.printChart = () => {
   const s = state.settings;
   let h = `<h1>${esc(s.name || "Seating Chart")}</h1><div class="pm">${esc(s.when || "")}${s.when ? " · " : ""}${Object.keys(state.seats).length} seated · ${state.tables.length} tables · printed ${new Date().toLocaleDateString()}</div><div class="ptables">`;
